@@ -1,0 +1,199 @@
+<?php
+$branch = $branch ?? [];
+$product = $product ?? null;
+$categories = $categories ?? [];
+
+// Sửa món: có mã món. Thêm mới (kể cả khi điền lại dữ liệu đã nhập): không có mã món.
+$isEdit = is_array($product) && !empty($product['ma_mon_an']);
+
+// Món mới mặc định là "còn hàng"
+$conHang = $product === null ? 1 : (int)($product['con_hang'] ?? 0);
+
+require __DIR__ . '/../layouts/header.php';
+?>
+
+<section class="section">
+
+    <div class="form-container">
+
+        <h1>
+            <?= $isEdit ? 'Cập nhật món ăn' : 'Thêm món ăn mới' ?>
+        </h1>
+
+        <form
+            action="index.php?route=<?= $isEdit ? 'branch/product-update' : 'branch/product-store' ?>"
+            method="POST"
+            class="data-form"
+            enctype="multipart/form-data"
+        >
+
+            <?= csrf_field() ?>
+
+            <?php if ($isEdit): ?>
+                <input
+                    type="hidden"
+                    name="ma_mon_an"
+                    value="<?= (int)($product['ma_mon_an'] ?? 0) ?>"
+                >
+            <?php endif; ?>
+
+            <div class="form-group">
+                <label for="ten_mon_an">
+                    Tên món ăn
+                </label>
+
+                <input
+                    type="text"
+                    id="ten_mon_an"
+                    name="ten_mon_an"
+                    maxlength="100"
+                    required
+                    value="<?= htmlspecialchars($product['ten_mon_an'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    placeholder="Nhập tên món ăn"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="ma_danh_muc">
+                    Danh mục
+                </label>
+
+                <select
+                    id="ma_danh_muc"
+                    name="ma_danh_muc"
+                    required
+                >
+                    <option value="">-- Chọn danh mục --</option>
+
+                    <?php foreach ($categories as $category): ?>
+                        <?php
+                        $selectedCategory = (int)($product['ma_danh_muc'] ?? 0);
+                        $currentCategory = (int)($category['ma_danh_muc'] ?? 0);
+                        ?>
+
+                        <option
+                            value="<?= $currentCategory ?>"
+                            <?= $selectedCategory === $currentCategory ? 'selected' : '' ?>
+                        >
+                            <?= htmlspecialchars($category['ten_danh_muc'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="gia_ban">
+                    Giá bán (VNĐ)
+                </label>
+
+                <!-- step="1": giá như 25500 vẫn hợp lệ (step="1000" làm trình duyệt chặn giá lẻ) -->
+                <input
+                    type="number"
+                    id="gia_ban"
+                    name="gia_ban"
+                    min="0"
+                    max="999999999"
+                    step="1"
+                    required
+                    value="<?= htmlspecialchars((string)($product['gia_ban'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                    placeholder="Nhập giá bán"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="mo_ta">
+                    Mô tả món ăn
+                </label>
+
+                <textarea
+                    id="mo_ta"
+                    name="mo_ta"
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="Nhập mô tả món ăn"
+                ><?= htmlspecialchars($product['mo_ta'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="hinh_anh">
+                    Tải hình ảnh lên
+                </label>
+
+                <input
+                    type="file"
+                    id="hinh_anh"
+                    name="hinh_anh"
+                    accept="image/jpeg, image/png, image/webp"
+                >
+                <small class="form-hint">
+                    JPG, PNG hoặc WEBP, tối đa 5 MB. Nếu chọn ảnh, ảnh này sẽ thay cho đường dẫn bên dưới.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="duong_dan_anh">
+                    Đường dẫn hình ảnh
+                </label>
+
+                <input
+                    type="text"
+                    id="duong_dan_anh"
+                    name="duong_dan_anh"
+                    maxlength="255"
+                    value="<?= htmlspecialchars($product['duong_dan_anh'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    placeholder="Ví dụ: public/images/mon-an.jpg"
+                >
+                <small class="form-hint">
+                    Để trống nếu chưa có ảnh. Dùng đường dẫn bắt đầu bằng <code>public/images/</code>, <code>public/uploads/</code> hoặc địa chỉ http(s).
+                </small>
+            </div>
+
+            <?php if (!empty($product['duong_dan_anh'])): ?>
+                <div class="form-group">
+                    <label>Hình ảnh hiện tại</label>
+
+                    <img
+                        src="<?= htmlspecialchars($product['duong_dan_anh'], ENT_QUOTES, 'UTF-8') ?>"
+                        alt="Hình món ăn"
+                        class="form-preview-image"
+                    >
+                </div>
+            <?php endif; ?>
+
+            <div class="form-group form-check">
+                <label for="con_hang">
+                    <input
+                        type="checkbox"
+                        id="con_hang"
+                        name="con_hang"
+                        value="1"
+                        <?= $conHang === 1 ? 'checked' : '' ?>
+                    >
+                    Còn hàng (khách hàng nhìn thấy và đặt được món này)
+                </label>
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    <?= $isEdit ? 'Lưu thay đổi' : 'Thêm món ăn' ?>
+                </button>
+
+                <a
+                    href="index.php?route=branch/products"
+                    class="btn btn-secondary"
+                >
+                    Quay lại
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<?php require __DIR__ . '/../layouts/footer.php'; ?>

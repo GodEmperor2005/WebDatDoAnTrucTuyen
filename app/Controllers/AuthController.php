@@ -1,0 +1,147 @@
+<?php
+
+require_once __DIR__ . '/../Models/User.php';
+require_once __DIR__ . '/../Core/helpers.php';
+
+class AuthController
+{
+    private User $users;
+
+    public function __construct()
+    {
+        $this->users = new User();
+    }
+
+    // Hiển thị trang đăng nhập
+    public function showLogin(): void
+    {
+        require __DIR__ . '/../Views/auth/login.php';
+    }
+
+    // Xử lý đăng nhập
+    public function login(): void
+    {
+        verify_csrf();
+
+        $username = trim($_POST['ten_dang_nhap'] ?? '');
+        $password = $_POST['mat_khau'] ?? '';
+
+        if ($username === '' || $password === '') {
+            flash('error', 'Vui lòng nhập đầy đủ thông tin.');
+            redirect('index.php?route=login');
+        }
+
+        $user = $this->users->findByUsername($username);
+
+        if (
+            !$user ||
+            !password_verify($password, $user['mat_khau'])//Kiem tra mat khau ma hoa
+        ) {
+            flash('error', 'Tên đăng nhập hoặc mật khẩu không chính xác.');
+            redirect('index.php?route=login');
+        }
+
+        session_regenerate_id(true);
+
+        $_SESSION['user'] = [
+            'ma_nguoi_dung' => (int)$user['ma_nguoi_dung'],
+            'ten_dang_nhap' => $user['ten_dang_nhap'],
+            'ho_ten' => $user['ho_ten'],
+            'vai_tro' => $user['vai_tro']
+        ];
+
+        if ($user['vai_tro'] === 'quan_ly_chi_nhanh') {
+            redirect('index.php?route=branch');
+        }
+
+        redirect('index.php?route=home');
+    }
+
+    // Hiển thị trang đăng ký
+    public function showRegister(): void
+    {
+        require __DIR__ . '/../Views/auth/register.php';
+    }
+
+    // Xử lý đăng ký
+    public function register(): void
+    {
+        verify_csrf();
+
+        $data = [
+            'ten_dang_nhap' => trim($_POST['ten_dang_nhap'] ?? ''),
+            'mat_khau' => $_POST['mat_khau'] ?? '',
+            'ho_ten' => trim($_POST['ho_ten'] ?? ''),
+            'so_dien_thoai' => trim($_POST['so_dien_thoai'] ?? ''),
+            'email' => trim($_POST['email'] ?? '')
+        ];
+
+        $errors = [];
+
+        if (!preg_match('/^[A-Za-z0-9_]{4,50}$/', $data['ten_dang_nhap'])) {
+            $errors[] = 'Tên đăng nhập gồm 4-50 ký tự: chữ không dấu, số hoặc dấu gạch dưới.';
+        }
+
+        // bcrypt chỉ dùng 72 ký tự đầu nên giới hạn độ dài tối đa
+        if (strlen($data['mat_khau']) < 8 || strlen($data['mat_khau']) > 72) {
+            $errors[] = 'Mật khẩu phải từ 8 đến 72 ký tự.';
+        }
+
+        if ($data['ho_ten'] === '' || mb_strlen($data['ho_ten']) > 100) {
+            $errors[] = 'Họ tên không được để trống và tối đa 100 ký tự.';
+        }
+
+        if (!preg_match('/^\+?[0-9]{9,15}$/', $data['so_dien_thoai'])) {
+            $errors[] = 'Số điện thoại không hợp lệ.';
+        }
+
+        if (
+            $data['email'] !== '' &&
+            (strlen($data['email']) > 100 || !filter_var($data['email'], FILTER_VALIDATE_EMAIL))
+        ) {
+            $errors[] = 'Email không hợp lệ.';
+        }
+
+        if (!empty($errors)) {
+            flash('error', implode(' ', $errors));
+            redirect('index.php?route=register');
+        }
+
+        if ($this->users->usernameExists($data['ten_dang_nhap'])) {
+            flash('error', 'Tên đăng nhập đã tồn tại.');
+            redirect('index.php?route=register');
+        }
+
+        try {
+            $this->users->create($data);
+
+            flash('success', 'Đăng ký thành công. Hãy đăng nhập.');
+            redirect('index.php?route=login');
+
+        } catch (PDOException $e) {
+            flash('error', 'Không thể tạo tài khoản. Vui lòng thử lại.');
+            redirect('index.php?route=register');
+        }
+    }
+
+    // Đăng xuất
+    public function logout(): void
+    {
+        verify_csrf();
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+        }
+
+        session_destroy();
+
+        // Mở phiên mới chỉ để hiển thị thông báo sau khi đăng xuất
+        session_start();
+        flash('success', 'Bạn đã đăng xuất.');
+
+        redirect('index.php?route=login');
+    }
+}

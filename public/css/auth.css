@@ -1,0 +1,110 @@
+/* =====================================================================
+   auth.css - trang đăng nhập / đăng ký (cùng tông màu với style.css)
+   ===================================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 12px;
+    background: linear-gradient(160deg, #fff1ea 0%, #f4f6f8 45%);
+    color: #1f2937;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.auth-card {
+    width: 420px;
+    max-width: 100%;
+    padding: 32px 30px;
+    background: #fff;
+    border: 1px solid #eceff3;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 1.7rem;
+}
+
+label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: 700;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus {
+    border-color: #e85d25;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(232, 93, 37, 0.18);
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 8px;
+    background: #e85d25;
+    color: white;
+    font: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: #c94716;
+}
+
+.auth-card p {
+    margin: 20px 0 0;
+    text-align: center;
+}
+
+.auth-card a {
+    color: #e85d25;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-card a:hover {
+    text-decoration: underline;
+}
+
+.alert {
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+}
+
+.error {
+    background: #ffe8e8;
+    border-color: #f6c6c6;
+    color: #9b1c1c;
+}
+
+.success {
+    background: #e6f7eb;
+    border-color: #bfe8cb;
+    color: #176b32;
+}

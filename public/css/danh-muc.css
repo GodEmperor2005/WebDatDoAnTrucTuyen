@@ -1,0 +1,154 @@
+
+.quan-ly-danh-muc {
+    width: 100%;
+    color: #263238;
+}
+
+.quan-ly-danh-muc h2 {
+    font-size: 26px;
+    margin-bottom: 25px;
+    color: #263238;
+}
+
+.quan-ly-danh-muc h3 {
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.khung-form,
+.khung-danh-sach {
+    background: #ffffff;
+    padding: 25px;
+    border: 1px solid #e8eaf0;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.khung-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.khung-form label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.khung-form input,
+.khung-form textarea {
+    width: 100%;
+    max-width: 500px;
+    padding: 11px 13px;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.khung-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.khung-form input:focus,
+.khung-form textarea:focus {
+    border-color: #E85D25;
+}
+
+.khung-form button,
+.khung-danh-sach button {
+    background: #E85D25;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.khung-form button {
+    width: fit-content;
+    margin-top: 12px;
+}
+
+.khung-form button:hover {
+    background: #cf4e1d;
+}
+
+.khung-danh-sach table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.khung-danh-sach th {
+    background: #fff0e9;
+    color: #b9471d;
+    font-weight: 600;
+    text-align: left;
+    padding: 14px;
+}
+
+.khung-danh-sach td {
+    padding: 14px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.khung-danh-sach tr:hover {
+    background: #fffaf7;
+}
+
+.khung-danh-sach a {
+    color: #E85D25;
+    text-decoration: none;
+    font-weight: 600;
+    margin-right: 10px;
+}
+
+.khung-danh-sach a:hover {
+    text-decoration: underline;
+}
+
+.khung-danh-sach form {
+    display: inline;
+}
+
+.khung-danh-sach button {
+    padding: 7px 13px;
+    background: #dc3545;
+}
+
+.khung-danh-sach button:hover {
+    background: #bd2635;
+}
+
+.thong-bao {
+    padding: 12px 16px;
+    background: #e8f7ed;
+    color: #237542;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.thong-bao-loi {
+    padding: 12px 16px;
+    background: #fff0ed;
+    color: #c0392b;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+@media (max-width: 768px) {
+    .khung-danh-sach {
+        overflow-x: auto;
+    }
+
+    .khung-danh-sach table {
+        min-width: 600px;
+    }
+}

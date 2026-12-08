@@ -1,0 +1,11 @@
+.anh-hien-tai {
+    margin: 10px 0;
+}
+
+.anh-hien-tai img {
+    width: 150px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
