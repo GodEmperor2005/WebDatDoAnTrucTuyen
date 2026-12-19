@@ -1,10 +1,15 @@
 <?php
+/** @var array $branch */
+/** @var array|null $product */
+/** @var array $categories */
+
 $branch = $branch ?? [];
 $product = $product ?? null;
 $categories = $categories ?? [];
 
 // Sửa món: có mã món. Thêm mới (kể cả khi điền lại dữ liệu đã nhập): không có mã món.
 $isEdit = is_array($product) && !empty($product['ma_mon_an']);
+$productId = $isEdit ? (int)($product['ma_mon_an'] ?? 0) : 0;
 
 // Món mới mặc định là "còn hàng"
 $conHang = $product === null ? 1 : (int)($product['con_hang'] ?? 0);
@@ -33,7 +38,7 @@ require __DIR__ . '/../layouts/header.php';
                 <input
                     type="hidden"
                     name="ma_mon_an"
-                    value="<?= (int)($product['ma_mon_an'] ?? 0) ?>"
+                    value="<?= $productId ?>"
                 >
             <?php endif; ?>
 
@@ -163,16 +168,25 @@ require __DIR__ . '/../layouts/header.php';
             <?php endif; ?>
 
             <div class="form-group form-check">
-                <label for="con_hang">
+                <input type="hidden" name="con_hang" value="<?= $conHang ?>">
+                <label for="con_hang" style="cursor: not-allowed; opacity: 0.85;">
                     <input
                         type="checkbox"
                         id="con_hang"
-                        name="con_hang"
                         value="1"
+                        disabled
                         <?= $conHang === 1 ? 'checked' : '' ?>
                     >
                     Còn hàng (khách hàng nhìn thấy và đặt được món này)
                 </label>
+                <small class="form-hint" style="display:block; margin-top:4px;">
+                    Trạng thái còn hàng/hết hàng được hệ thống tự động bật/tắt dựa trên tồn kho nguyên liệu theo công thức.
+                    <?php if ($isEdit): ?>
+                        <a href="index.php?route=branch/recipes&ma_mon_an=<?= $productId ?>">
+                            Cài đặt công thức cho món này →
+                        </a>
+                    <?php endif; ?>
+                </small>
             </div>
 
             <div class="form-actions">

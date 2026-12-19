@@ -209,4 +209,12 @@ return [
         'controller' => 'CongThucController',
         'actions' => ['POST' => 'delete'],
     ],
+    'branch/export-create' => [
+        'controller' => 'BranchInventoryController',
+        'actions' => ['GET' => 'exportCreate'],
+    ],
+    'branch/export-store' => [
+        'controller' => 'BranchInventoryController',
+        'actions' => ['POST' => 'exportStore'],
+    ],
 ];

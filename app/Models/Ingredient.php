@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -25,13 +26,13 @@ final class Ingredient extends Model
                  GROUP BY ct.ma_nguyen_lieu
              ) i ON i.ma_nguyen_lieu = n.ma_nguyen_lieu
              LEFT JOIN (
-                 SELECT cx.ma_nguyen_lieu, SUM(cx.so_luong_xuat) AS tong_xuat
-                 FROM CHI_TIET_PHIEU_XUAT cx
-                 JOIN PHIEU_XUAT x ON x.ma_phieu_xuat = cx.ma_phieu_xuat
-                 JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
-                 WHERE d.ma_cua_hang = ?
-                 GROUP BY cx.ma_nguyen_lieu
-             ) o ON o.ma_nguyen_lieu = n.ma_nguyen_lieu
+            SELECT cx.ma_nguyen_lieu, SUM(cx.so_luong_xuat) AS tong_xuat
+            FROM CHI_TIET_PHIEU_XUAT cx
+            JOIN PHIEU_XUAT x ON x.ma_phieu_xuat = cx.ma_phieu_xuat
+            LEFT JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
+            WHERE COALESCE(x.ma_cua_hang, d.ma_cua_hang) = ?
+            GROUP BY cx.ma_nguyen_lieu
+) o ON o.ma_nguyen_lieu = n.ma_nguyen_lieu
              ORDER BY n.ten_nguyen_lieu',
             [$storeId, $storeId]
         );
@@ -47,13 +48,13 @@ final class Ingredient extends Model
             [$storeId, $ingredientId]
         );
         $out = $this->one(
-            'SELECT COALESCE(SUM(cx.so_luong_xuat), 0) AS n
-             FROM CHI_TIET_PHIEU_XUAT cx
-             JOIN PHIEU_XUAT x ON x.ma_phieu_xuat = cx.ma_phieu_xuat
-             JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
-             WHERE d.ma_cua_hang = ? AND cx.ma_nguyen_lieu = ?',
-            [$storeId, $ingredientId]
-        );
+    'SELECT COALESCE(SUM(cx.so_luong_xuat), 0) AS n
+     FROM CHI_TIET_PHIEU_XUAT cx
+     JOIN PHIEU_XUAT x ON x.ma_phieu_xuat = cx.ma_phieu_xuat
+     LEFT JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
+     WHERE COALESCE(x.ma_cua_hang, d.ma_cua_hang) = ? AND cx.ma_nguyen_lieu = ?',
+    [$storeId, $ingredientId]
+);
         return round((float) $in['n'] - (float) $out['n'], 2);
     }
 

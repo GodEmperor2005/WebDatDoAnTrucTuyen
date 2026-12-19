@@ -37,7 +37,7 @@ final class Order extends Model
 
     /**
      * Tạo đơn từ giỏ hàng trong một transaction:
-     * kiểm tra món, trừ số lượng còn, ghi đơn giá tại thời điểm đặt, xóa giỏ.
+     * kiểm tra món, kiểm tra tồn nguyên liệu theo công thức, trừ số lượng còn, ghi đơn giá tại thời điểm đặt, xóa giỏ.
      * $d: ten_nguoi_nhan, so_dien_thoai_nhan, dia_chi_giao_hang, ghi_chu|null, phuong_thuc_thanh_toan
      */
     public function createFromCart(int $userId, int $cartId, array $d): int
@@ -79,6 +79,26 @@ final class Order extends Model
                     throw new DomainException('Món "' . $it['ten_mon_an'] . '" chỉ còn ' . (int) $it['so_luong_con'] . ' phần.');
                 }
                 $subtotal += $qty * (int) round((float) $it['gia_ban']);
+            }
+
+            // Kiểm tra tổng nguyên liệu cần dùng cho cả giỏ hàng so với tồn kho hiện tại
+            $ingredientModel = new Ingredient();
+            $need = [];
+            foreach ($items as $it) {
+                $recipes = $this->all(
+                    'SELECT ma_nguyen_lieu, so_luong_tieu_hao FROM CONG_THUC_MON_AN WHERE ma_mon_an = ?',
+                    [$it['ma_mon_an']]
+                );
+                foreach ($recipes as $r) {
+                    $nid = (int) $r['ma_nguyen_lieu'];
+                    $need[$nid] = ($need[$nid] ?? 0.0) + ((int) $it['so_luong'] * (float) $r['so_luong_tieu_hao']);
+                }
+            }
+            foreach ($need as $nid => $qtyNeeded) {
+                $stock = $ingredientModel->stockOf($storeId, $nid);
+                if ($stock + 0.000001 < $qtyNeeded) {
+                    throw new DomainException('Nguyên liệu trong kho hiện không đủ để đáp ứng đơn hàng.');
+                }
             }
 
             $fee = (int) round((float) $cart['phi_giao_hang']);
@@ -201,8 +221,8 @@ final class Order extends Model
     public function changeStatus(int $orderId, int $storeId, string $to): void
     {
         $this->transaction(function () use ($orderId, $storeId, $to): void {
-            if ($to === 'dang_chuan_bi') {
-                // Tuần tự hóa các lần xác nhận trong cùng cửa hàng để kiểm tra tồn kho không bị chạy đua
+            if ($to === 'hoan_thanh') {
+                // Tuần tự hóa các lần hoàn thành đơn trong cùng cửa hàng để kiểm tra tồn kho không bị chạy đua
                 $this->one('SELECT ma_cua_hang FROM CUA_HANG' . Database::lock() . ' WHERE ma_cua_hang = ?', [$storeId]);
             }
             $o = $this->one(
@@ -225,8 +245,8 @@ final class Order extends Model
             if ($this->run($sql, [$to, $orderId, $storeId, $from]) === 0) {
                 throw new DomainException('Đơn hàng vừa được thay đổi, vui lòng tải lại trang.');
             }
-            if ($to === 'dang_chuan_bi') {
-                // Xác nhận đơn = xuất nguyên liệu theo công thức; thiếu nguyên liệu thì cả bước này bị hủy (rollback)
+            if ($to === 'hoan_thanh') {
+                // Giao hàng thành công = tự động xuất nguyên liệu theo công thức; thiếu nguyên liệu thì rollback
                 (new StockReceipt())->exportForOrder($orderId, $storeId);
             }
         });
@@ -270,7 +290,7 @@ final class Order extends Model
                     [$it['so_luong'], $it['ma_mon_an'], $it['ma_cua_hang']]
                 );
             }
-            (new StockReceipt())->revertForOrder($orderId); // đơn đã xác nhận bị hủy: trả lại nguyên liệu
+            (new StockReceipt())->revertForOrder($orderId); // đơn đã xuất mà bị hủy: trả lại nguyên liệu
         });
     }
 

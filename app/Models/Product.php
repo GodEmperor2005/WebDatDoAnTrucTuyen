@@ -221,4 +221,47 @@ class Product
 
         return $stmt->rowCount() > 0;
     }
+
+    // Tự động bật/tắt con_hang cho tất cả món ăn của một chi nhánh dựa trên tồn kho nguyên liệu
+public function syncAvailabilityByBranch(int $branchId): void
+{
+    $ingredientModel = new Ingredient();
+    $stocks = [];
+    foreach ($ingredientModel->withStock($branchId) as $row) {
+        $stocks[(int)$row['ma_nguyen_lieu']] = (float)$row['so_luong_ton'];
+    }
+
+    // Lấy toàn bộ món của chi nhánh
+    $stmt = $this->db->prepare("SELECT ma_mon_an FROM MON_AN WHERE ma_cua_hang = :branch_id");
+    $stmt->execute(['branch_id' => $branchId]);
+    $products = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    $recipeStmt = $this->db->prepare(
+        "SELECT ma_nguyen_lieu, so_luong_tieu_hao FROM CONG_THUC_MON_AN WHERE ma_mon_an = :product_id"
+    );
+    $updateStmt = $this->db->prepare(
+        "UPDATE MON_AN SET con_hang = :con_hang WHERE ma_mon_an = :id AND ma_cua_hang = :branch_id"
+    );
+
+    foreach ($products as $productId) {
+        $recipeStmt->execute(['product_id' => $productId]);
+        $recipes = $recipeStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Nếu món có công thức thì kiểm tra từng nguyên liệu; chưa có công thức thì mặc định còn hàng
+        $conHang = 1;
+        foreach ($recipes as $r) {
+            $ton = $stocks[(int)$r['ma_nguyen_lieu']] ?? 0.0;
+            if ($ton + 0.000001 < (float)$r['so_luong_tieu_hao']) {
+                $conHang = 0;
+                break;
+            }
+        }
+
+        $updateStmt->execute([
+            'con_hang' => $conHang,
+            'id' => $productId,
+            'branch_id' => $branchId
+        ]);
+    }
+}
 }

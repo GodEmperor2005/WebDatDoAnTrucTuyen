@@ -216,4 +216,44 @@ class BranchInventoryController
 
         return array_map(static fn($item) => is_string($item) ? trim($item) : '', $value);
     }
+
+    public function exportCreate(): void
+{
+    $branch = managed_branch();
+    $ingredients = $this->ingredientModel->withStock((int)$branch['ma_cua_hang']);
+    $old = pull_old() ?? [];
+    require __DIR__ . '/../Views/branch/export_form.php';
+}
+/**Xử lý xuất phiếu thủ công */
+public function exportStore(): void
+{
+    $branch = managed_branch();
+    verify_csrf();
+
+    $ids = $this->readArray('ma_nguyen_lieu');
+    $quantities = $this->readArray('so_luong');
+    $loaiXuat = (string)($_POST['loai_xuat'] ?? 'thu_cong');
+    $note = trim((string)($_POST['ghi_chu'] ?? ''));
+
+    $lines = [];
+    foreach ($ids as $i => $id) {
+        $q = str_replace(',', '.', $quantities[$i] ?? '');
+        if ($id === '' && $q === '') continue;
+        $lines[] = ['ma_nguyen_lieu' => (int)$id, 'so_luong' => is_numeric($q) ? (float)$q : 0.0];
+    }
+
+    try {
+        $exportId = $this->stockModel->createManualExport(
+            (int)$branch['ma_cua_hang'],
+            $loaiXuat,
+            $note === '' ? null : $note,
+            $lines
+        );
+        flash('success', 'Đã lưu phiếu xuất thủ công #' . $exportId . '.');
+        redirect('index.php?route=branch/export-show&id=' . $exportId);
+    } catch (DomainException $e) {
+        flash('error', $e->getMessage());
+        redirect('index.php?route=branch/export-create');
+    }
+}
 }

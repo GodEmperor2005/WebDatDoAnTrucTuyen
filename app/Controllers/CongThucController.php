@@ -1,4 +1,3 @@
-
 <?php
 
 class CongThucController
@@ -72,44 +71,44 @@ class CongThucController
      */
     public function index(): void
     {
-    $chiNhanh = $this->getManagedBranch();
-    $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
+        $chiNhanh = $this->getManagedBranch();
+        $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
 
-    // Lấy danh sách món ăn của chi nhánh
-    $monAns = $this->congThucModel->getMonAnTheoCuaHang($maCuaHang);
+        // Lấy danh sách món ăn của chi nhánh
+        $monAns = $this->congThucModel->getMonAnTheoCuaHang($maCuaHang);
 
-    // Lấy mã món ăn được chọn
-    $maMonAn = (int)($_GET['ma_mon_an'] ?? 0);
+        // Lấy mã món ăn được chọn
+        $maMonAn = (int)($_GET['ma_mon_an'] ?? 0);
 
-    $congThucs = [];
-    $nguyenLieus = [];
+        $congThucs = [];
+        $nguyenLieus = [];
 
-    if ($maMonAn > 0) {
-        // Kiểm tra món ăn có thuộc chi nhánh hiện tại không
-        $monHopLe = false;
+        if ($maMonAn > 0) {
+            // Kiểm tra món ăn có thuộc chi nhánh hiện tại không
+            $monHopLe = false;
 
-        foreach ($monAns as $mon) {
-            if ((int)$mon['ma_mon_an'] === $maMonAn) {
-                $monHopLe = true;
-                break;
+            foreach ($monAns as $mon) {
+                if ((int)$mon['ma_mon_an'] === $maMonAn) {
+                    $monHopLe = true;
+                    break;
+                }
+            }
+
+            if ($monHopLe) {
+                $congThucs = $this->congThucModel->getByMonAn(
+                    $maMonAn,
+                    $maCuaHang
+                );
+
+                $nguyenLieus = $this->congThucModel->getNguyenLieuChuaCo(
+                    $maMonAn,
+                    $maCuaHang
+                );
+            } else {
+                $maMonAn = 0;
+                flash('error', 'Món ăn không hợp lệ.');
             }
         }
-
-        if ($monHopLe) {
-            $congThucs = $this->congThucModel->getByMonAn(
-                $maMonAn,
-                $maCuaHang
-            );
-
-            $nguyenLieus = $this->congThucModel->getNguyenLieuChuaCo(
-                $maMonAn,
-                $maCuaHang
-            );
-        } else {
-            $maMonAn = 0;
-            flash('error', 'Món ăn không hợp lệ.');
-        }
-    }
 
         require_once __DIR__ . '/../Views/cong_thuc/index.php';
     }
@@ -158,6 +157,8 @@ class CongThucController
             );
 
             if ($ketQua) {
+                // Tự động bật/tắt con_hang theo tồn kho nguyên liệu sau khi thêm công thức
+                (new Product())->syncAvailabilityByBranch($maCuaHang);
                 flash('success', 'Thêm nguyên liệu vào công thức thành công.');
             } else {
                 flash('error', 'Không thể thêm nguyên liệu. Có thể nguyên liệu đã tồn tại trong công thức.');
@@ -241,6 +242,8 @@ class CongThucController
             );
 
             if ($ketQua) {
+                // Tự động bật/tắt con_hang theo tồn kho nguyên liệu sau khi cập nhật định lượng
+                (new Product())->syncAvailabilityByBranch($maCuaHang);
                 flash('success', 'Cập nhật công thức thành công.');
             } else {
                 flash('error', 'Không có thay đổi hoặc cập nhật thất bại.');
@@ -291,6 +294,8 @@ class CongThucController
             );
 
             if ($ketQua) {
+                // Tự động bật/tắt con_hang theo tồn kho nguyên liệu sau khi xóa công thức
+                (new Product())->syncAvailabilityByBranch($maCuaHang);
                 flash('success', 'Xóa nguyên liệu khỏi công thức thành công.');
             } else {
                 flash('error', 'Xóa công thức thất bại.');

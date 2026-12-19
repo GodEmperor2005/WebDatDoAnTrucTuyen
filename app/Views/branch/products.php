@@ -16,6 +16,7 @@ require __DIR__ . '/../layouts/header.php';
                 <strong>
                     <?= htmlspecialchars($branch['ten_cua_hang'] ?? '', ENT_QUOTES, 'UTF-8') ?>
                 </strong>
+                · Trạng thái còn hàng/hết món tự động cập nhật theo tồn kho nguyên liệu.
             </p>
         </div>
 
@@ -107,6 +108,13 @@ require __DIR__ . '/../layouts/header.php';
 
                             <td>
                                 <div class="action-group">
+
+                                    <a
+                                        href="index.php?route=branch/recipes&ma_mon_an=<?= (int)($product['ma_mon_an'] ?? 0) ?>"
+                                        class="btn btn-secondary btn-sm"
+                                    >
+                                        Công thức
+                                    </a>
 
                                     <a
                                         href="index.php?route=branch/product-edit&id=<?= (int)($product['ma_mon_an'] ?? 0) ?>"

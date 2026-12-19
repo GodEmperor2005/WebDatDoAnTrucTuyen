@@ -2,6 +2,16 @@
 $export = $export ?? [];
 $lines = $lines ?? [];
 
+$loaiLabels = [
+    'tu_dong'  => 'Tự động (Đơn hàng)',
+    'het_han'  => 'Hết hạn sử dụng',
+    'hu_hong'  => 'Hư hỏng',
+    'bo_di'    => 'Bỏ đi / Hao hụt',
+    'thu_cong' => 'Xuất thủ công',
+];
+$loai = $export['loai_xuat'] ?? 'tu_dong';
+$loaiText = $loaiLabels[$loai] ?? $loai;
+
 require __DIR__ . '/../layouts/header.php';
 ?>
 
@@ -13,8 +23,20 @@ require __DIR__ . '/../layouts/header.php';
 
             <p>
                 Ngày xuất: <?= e(format_datetime($export['ngay_xuat'] ?? '')) ?>
-                · Theo đơn hàng #<?= (int)$export['ma_don_hang'] ?>
+                · Loại:
+                <span class="badge <?= $loai === 'tu_dong' ? 'badge-ok' : 'badge-pending' ?>">
+                    <?= e($loaiText) ?>
+                </span>
+                <?php if (!empty($export['ma_don_hang'])): ?>
+                    · Theo đơn hàng #<?= (int)$export['ma_don_hang'] ?>
+                <?php else: ?>
+                    · Không gắn đơn hàng
+                <?php endif; ?>
             </p>
+
+            <?php if (!empty($export['ghi_chu'])): ?>
+                <p><strong>Ghi chú:</strong> <?= e($export['ghi_chu']) ?></p>
+            <?php endif; ?>
         </div>
 
         <a href="index.php?route=branch/inventory" class="btn btn-secondary">Quay lại kho</a>
@@ -43,8 +65,12 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 
     <p class="text-muted">
-        Phiếu xuất được tạo tự động khi xác nhận đơn, theo công thức món ăn.
-        Nếu khách hủy đơn sau khi đã xác nhận, phiếu này bị hủy và nguyên liệu được hoàn lại kho.
+        <?php if (!empty($export['ma_don_hang'])): ?>
+            Phiếu xuất được tạo tự động khi giao hàng thành công, theo công thức món ăn.
+            Nếu đơn bị hủy sau đó, phiếu này bị hủy và nguyên liệu được hoàn lại kho.
+        <?php else: ?>
+            Đây là phiếu xuất kho thủ công (ghi nhận nguyên liệu hết hạn, hư hỏng, bỏ đi hoặc xuất khác).
+        <?php endif; ?>
     </p>
 
 </section>

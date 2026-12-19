@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Phiếu nhập (có giá nhập, thuộc một cửa hàng) và phiếu xuất (gắn với một đơn hàng).
+ * Phiếu nhập (có giá nhập, thuộc một cửa hàng) và phiếu xuất (gắn với đơn hàng hoặc xuất thủ công).
  * Không có bảng tồn kho: tồn được tính từ tổng nhập - tổng xuất (xem Ingredient::withStock).
  */
 final class StockReceipt extends Model
@@ -100,7 +100,10 @@ final class StockReceipt extends Model
             return null;
         }
 
-        $id = $this->insert('INSERT INTO PHIEU_XUAT (ma_don_hang, ghi_chu) VALUES (?, ?)', [$orderId, 'Tự động xuất khi xác nhận đơn']);
+        $id = $this->insert(
+            'INSERT INTO PHIEU_XUAT (ma_cua_hang, ma_don_hang, loai_xuat, ghi_chu) VALUES (?, ?, ?, ?)',
+            [$storeId, $orderId, 'tu_dong', 'Tự động xuất khi xác nhận đơn']
+        );
         foreach ($lines as [$ingredientId, $qty]) {
             $this->run(
                 'INSERT INTO CHI_TIET_PHIEU_XUAT (ma_phieu_xuat, ma_nguyen_lieu, so_luong_xuat) VALUES (?, ?, ?)',
@@ -151,26 +154,29 @@ final class StockReceipt extends Model
         );
     }
 
-    /** Các phiếu xuất của cửa hàng (suy ra qua đơn hàng). */
+    /** Các phiếu xuất của cửa hàng (gồm cả phiếu xuất tự động theo đơn và phiếu xuất thủ công). */
     public function exports(int $storeId, int $limit = 20): array
     {
         $rows = $this->all(
-            'SELECT x.ma_phieu_xuat, x.ma_don_hang, x.ngay_xuat, x.ghi_chu,
+            'SELECT x.ma_phieu_xuat, x.ma_don_hang, x.loai_xuat, x.ngay_xuat, x.ghi_chu,
                     (SELECT COUNT(*) FROM CHI_TIET_PHIEU_XUAT c WHERE c.ma_phieu_xuat = x.ma_phieu_xuat) AS so_dong
-             FROM PHIEU_XUAT x JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
-             WHERE d.ma_cua_hang = ? ORDER BY x.ma_phieu_xuat DESC',
+             FROM PHIEU_XUAT x
+             LEFT JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
+             WHERE COALESCE(x.ma_cua_hang, d.ma_cua_hang) = ?
+             ORDER BY x.ma_phieu_xuat DESC',
             [$storeId]
         );
         return array_slice($rows, 0, $limit);
     }
 
-    /** Một phiếu xuất của cửa hàng (suy ra qua đơn hàng). */
+    /** Một phiếu xuất của cửa hàng (gồm cả phiếu xuất tự động theo đơn và phiếu xuất thủ công). */
     public function findExport(int $exportId, int $storeId): ?array
     {
         return $this->one(
-            'SELECT x.ma_phieu_xuat, x.ma_don_hang, x.ngay_xuat, x.ghi_chu
-             FROM PHIEU_XUAT x JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
-             WHERE x.ma_phieu_xuat = ? AND d.ma_cua_hang = ?',
+            'SELECT x.ma_phieu_xuat, x.ma_don_hang, x.loai_xuat, x.ngay_xuat, x.ghi_chu
+             FROM PHIEU_XUAT x
+             LEFT JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
+             WHERE x.ma_phieu_xuat = ? AND COALESCE(x.ma_cua_hang, d.ma_cua_hang) = ?',
             [$exportId, $storeId]
         );
     }
@@ -182,10 +188,51 @@ final class StockReceipt extends Model
             'SELECT cx.so_luong_xuat, n.ten_nguyen_lieu, n.don_vi_tinh
              FROM CHI_TIET_PHIEU_XUAT cx
              JOIN PHIEU_XUAT x ON x.ma_phieu_xuat = cx.ma_phieu_xuat
-             JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
+             LEFT JOIN DON_HANG d ON d.ma_don_hang = x.ma_don_hang
              JOIN NGUYEN_LIEU n ON n.ma_nguyen_lieu = cx.ma_nguyen_lieu
-             WHERE cx.ma_phieu_xuat = ? AND d.ma_cua_hang = ?',
+             WHERE cx.ma_phieu_xuat = ? AND COALESCE(x.ma_cua_hang, d.ma_cua_hang) = ?',
             [$exportId, $storeId]
         );
+    }
+
+    /** Hàm tạo phiếu xuất thủ công. */
+    public function createManualExport(int $storeId, string $loaiXuat, ?string $note, array $lines): int
+    {
+        if ($lines === []) {
+            throw new DomainException('Phiếu xuất chưa có nguyên liệu nào.');
+        }
+        $allowed = ['het_han', 'hu_hong', 'bo_di', 'thu_cong'];
+        if (!in_array($loaiXuat, $allowed, true)) {
+            throw new DomainException('Loại xuất không hợp lệ.');
+        }
+
+        return (int) $this->transaction(function () use ($storeId, $loaiXuat, $note, $lines): int {
+            $ingredients = new Ingredient();
+            foreach ($lines as $l) {
+                $id = (int)($l['ma_nguyen_lieu'] ?? 0);
+                $qty = (float)($l['so_luong'] ?? 0);
+                if ($id <= 0 || $qty <= 0) {
+                    throw new DomainException('Nguyên liệu hoặc số lượng không hợp lệ.');
+                }
+                $stock = $ingredients->stockOf($storeId, $id);
+                if ($stock + 0.000001 < $qty) {
+                    throw new DomainException('Không đủ tồn kho để xuất (còn ' . $stock . ').');
+                }
+            }
+
+            $exportId = $this->insert(
+                'INSERT INTO PHIEU_XUAT (ma_cua_hang, ma_don_hang, loai_xuat, ghi_chu) VALUES (?, NULL, ?, ?)',
+                [$storeId, $loaiXuat, $note]
+            );
+            foreach ($lines as $l) {
+                $this->run(
+                    'INSERT INTO CHI_TIET_PHIEU_XUAT (ma_phieu_xuat, ma_nguyen_lieu, so_luong_xuat) VALUES (?, ?, ?)',
+                    [$exportId, (int)$l['ma_nguyen_lieu'], (float)$l['so_luong']]
+                );
+            }
+
+            (new Product())->syncAvailabilityByBranch($storeId);
+            return $exportId;
+        });
     }
 }

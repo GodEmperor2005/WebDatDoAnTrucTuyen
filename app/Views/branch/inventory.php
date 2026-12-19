@@ -19,9 +19,10 @@ require __DIR__ . '/../layouts/header.php';
             </p>
         </div>
 
-        <a href="index.php?route=branch/import-create" class="btn btn-primary">
-            + Lập phiếu nhập
-        </a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="index.php?route=branch/import-create" class="btn btn-primary">+ Lập phiếu nhập</a>
+            <a href="index.php?route=branch/export-create" class="btn btn-danger" style="background:#dc3545; color:#fff;">- Lập phiếu xuất thủ công</a>
+        </div>
     </div>
 
     <div class="table-responsive">
@@ -128,19 +129,29 @@ require __DIR__ . '/../layouts/header.php';
     <div class="section-heading">
         <div>
             <h2>Phiếu xuất gần đây</h2>
-            <p>Tự động tạo khi xác nhận đơn hàng, theo công thức món. Không lập thủ công.</p>
+            <p>Gồm phiếu xuất tự động khi giao hàng thành công (theo công thức món) và phiếu xuất thủ công (hết hạn, hư hỏng, bỏ đi).</p>
         </div>
     </div>
 
     <?php if (empty($exports)): ?>
         <div class="empty-state"><p>Chưa có phiếu xuất nào.</p></div>
     <?php else: ?>
+        <?php
+        $loaiLabels = [
+            'tu_dong'  => 'Tự động (Đơn hàng)',
+            'het_han'  => 'Hết hạn',
+            'hu_hong'  => 'Hư hỏng',
+            'bo_di'    => 'Bỏ đi',
+            'thu_cong' => 'Thủ công',
+        ];
+        ?>
         <div class="table-responsive">
             <table class="data-table">
                 <thead>
                     <tr>
                         <th>Mã phiếu</th>
                         <th>Ngày xuất</th>
+                        <th>Loại xuất</th>
                         <th>Đơn hàng</th>
                         <th>Số nguyên liệu</th>
                         <th></th>
@@ -149,10 +160,22 @@ require __DIR__ . '/../layouts/header.php';
 
                 <tbody>
                     <?php foreach ($exports as $export): ?>
+                        <?php $loai = $export['loai_xuat'] ?? 'tu_dong'; ?>
                         <tr>
                             <td>PX<?= (int)$export['ma_phieu_xuat'] ?></td>
                             <td class="nowrap"><?= e(format_datetime($export['ngay_xuat'] ?? '')) ?></td>
-                            <td>#<?= (int)$export['ma_don_hang'] ?></td>
+                            <td>
+                                <span class="badge <?= $loai === 'tu_dong' ? 'badge-ok' : 'badge-pending' ?>">
+                                    <?= e($loaiLabels[$loai] ?? $loai) ?>
+                                </span>
+                            </td>
+                            <td>
+                                <?php if (!empty($export['ma_don_hang'])): ?>
+                                    #<?= (int)$export['ma_don_hang'] ?>
+                                <?php else: ?>
+                                    <span class="text-muted">Không gắn đơn</span>
+                                <?php endif; ?>
+                            </td>
                             <td><?= (int)$export['so_dong'] ?></td>
                             <td>
                                 <a href="index.php?route=branch/export-show&id=<?= (int)$export['ma_phieu_xuat'] ?>"
