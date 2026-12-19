@@ -1,9 +1,17 @@
 <?php
+/** @var array $order */
+/** @var array $items */
+/** @var bool $canPay */
+/** @var bool $canCancel */
+
 require __DIR__ . '/../layouts/header.php';
 
-$paymentText = $order['trang_thai_thanh_toan'] === 'da_thanh_toan'
-    ? 'Đã thanh toán'
-    : ($order['trang_thai_thanh_toan'] === 'doi_thanh_toan' ? 'Chờ thanh toán' : 'Chưa thanh toán');
+$paymentText = match ($order['trang_thai_thanh_toan'] ?? '') {
+    'da_thanh_toan'  => 'Đã thanh toán',
+    'doi_thanh_toan' => 'Chờ thanh toán',
+    'da_hoan_tien'   => 'Đã hoàn tiền',
+    default          => 'Chưa thanh toán',
+};
 ?>
 
 <section class="section">
@@ -101,11 +109,16 @@ $paymentText = $order['trang_thai_thanh_toan'] === 'da_thanh_toan'
 
                 <dt>Thanh toán</dt>
                 <dd>
-                    <?= $order['phuong_thuc_thanh_toan'] === 'COD' ? 'Khi nhận hàng (COD)' : 'Internet banking' ?>
+                    <?= $order['phuong_thuc_thanh_toan'] === 'COD' ? 'Khi nhận hàng (COD)' : 'Internet banking (VNPAY)' ?>
                     <br><small class="text-muted"><?= e($paymentText) ?></small>
 
                     <?php if (!empty($order['ma_giao_dich'])): ?>
                         <br><small class="text-muted">Mã giao dịch: <?= e($order['ma_giao_dich']) ?></small>
+                        <?php if ($order['trang_thai_giao_dich'] !== null): ?>
+                            <br><small class="text-muted">
+                                Kết quả: <?= (int)$order['trang_thai_giao_dich'] === 1 ? 'Thành công' : 'Thất bại' ?>
+                            </small>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </dd>
             </dl>
@@ -116,7 +129,7 @@ $paymentText = $order['trang_thai_thanh_toan'] === 'da_thanh_toan'
                     <input type="hidden" name="ma_don_hang" value="<?= (int)$order['ma_don_hang'] ?>">
 
                     <button type="submit" class="btn btn-primary btn-block">
-                        Thanh toán (mô phỏng)
+                        <?= $order['trang_thai_thanh_toan'] === 'chua_thanh_toan' ? 'Thanh toán lại qua VNPAY' : 'Thanh toán qua VNPAY' ?>
                     </button>
                 </form>
             <?php endif; ?>
@@ -132,7 +145,7 @@ $paymentText = $order['trang_thai_thanh_toan'] === 'da_thanh_toan'
                     <button type="submit" class="btn btn-danger btn-block">Hủy đơn hàng</button>
                 </form>
             <?php else: ?>
-                <?php if (in_array($order['trang_thai_don'], ['san_sang_giao', 'hoan_thanh'], true)): ?>
+                <?php if (in_array($order['trang_thai_don'] ?? '', ['san_sang_giao', 'hoan_thanh'], true)): ?>
                     <p class="form-hint">Đơn đã được chuẩn bị xong nên không thể hủy.</p>
                 <?php endif; ?>
             <?php endif; ?>

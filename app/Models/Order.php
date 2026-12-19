@@ -266,7 +266,7 @@ final class Order extends Model
             'Đơn hàng đã được giao hoặc không thể hủy.');
     }
 
-    /** Hủy/từ chối: đổi trạng thái, hoàn lại số lượng món và ghi lịch sử, tất cả trong một transaction. */
+    /** Hủy/từ chối: đổi trạng thái, hoàn tiền (nếu đã thanh toán), hoàn số lượng món và nguyên liệu. */
     private function closeOrder(string $ownerColumn, int $ownerId, int $orderId, array $fromStatuses,
                                 string $to, string $reason, string $failMessage): void
     {
@@ -276,7 +276,14 @@ final class Order extends Model
         $this->transaction(function () use ($ownerColumn, $ownerId, $orderId, $fromStatuses, $to, $reason, $failMessage): void {
             $in = implode(',', array_fill(0, count($fromStatuses), '?'));
             $n = $this->run(
-                "UPDATE DON_HANG SET trang_thai_don = ?, ly_do_huy_tu_choi = ?, ngay_cap_nhat = CURRENT_TIMESTAMP
+                "UPDATE DON_HANG
+                 SET trang_thai_don = ?,
+                     ly_do_huy_tu_choi = ?,
+                     trang_thai_thanh_toan = CASE
+                         WHEN trang_thai_thanh_toan = 'da_thanh_toan' THEN 'da_hoan_tien'
+                         ELSE trang_thai_thanh_toan
+                     END,
+                     ngay_cap_nhat = CURRENT_TIMESTAMP
                  WHERE ma_don_hang = ? AND {$ownerColumn} = ? AND trang_thai_don IN ($in)",
                 array_merge([$to, $reason === '' ? null : $reason, $orderId, $ownerId], $fromStatuses)
             );
@@ -292,6 +299,36 @@ final class Order extends Model
             }
             (new StockReceipt())->revertForOrder($orderId); // đơn đã xuất mà bị hủy: trả lại nguyên liệu
         });
+    }
+
+    /**
+     * Cập nhật kết quả thanh toán VNPAY / Internet Banking vào bảng DON_HANG.
+     */
+    public function updatePayment(
+        int $orderId,
+        int $userId,
+        string $transactionCode,
+        bool $success
+    ): bool {
+        $n = $this->run(
+            "UPDATE DON_HANG
+             SET trang_thai_thanh_toan = ?,
+                 ma_giao_dich = ?,
+                 trang_thai_giao_dich = ?,
+                 ngay_cap_nhat = CURRENT_TIMESTAMP
+             WHERE ma_don_hang = ?
+               AND ma_nguoi_dung = ?
+               AND phuong_thuc_thanh_toan = 'internet_banking'
+               AND trang_thai_don NOT IN ('da_huy', 'bi_tu_choi')",
+            [
+                $success ? 'da_thanh_toan' : 'chua_thanh_toan',
+                $transactionCode,
+                $success ? 1 : 0,
+                $orderId,
+                $userId,
+            ]
+        );
+        return $n > 0;
     }
 
     /**

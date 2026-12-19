@@ -217,4 +217,12 @@ return [
         'controller' => 'BranchInventoryController',
         'actions' => ['POST' => 'exportStore'],
     ],
+    'order-pay' => [
+        'controller' => 'OrderController',
+        'actions' => ['POST' => 'pay'],
+    ],
+    'vnpay-return' => [
+        'controller' => 'OrderController',
+        'actions' => ['GET' => 'vnpayReturn'],
+    ],
 ];

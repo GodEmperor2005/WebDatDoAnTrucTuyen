@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Phía khách hàng: xác nhận đặt hàng, theo dõi đơn, hủy đơn, lịch sử mua hàng.
+ * Phía khách hàng: xác nhận đặt hàng, theo dõi đơn, hủy đơn, lịch sử mua hàng, thanh toán VNPAY Sandbox.
  */
 class OrderController
 {
@@ -124,7 +124,7 @@ class OrderController
         }
 
         if ($data['phuong_thuc_thanh_toan'] === 'internet_banking') {
-            flash('success', 'Đặt hàng thành công. Vui lòng thanh toán để cửa hàng xử lý đơn.');
+            flash('success', 'Đặt hàng thành công. Vui lòng thanh toán qua VNPAY để cửa hàng xử lý đơn.');
         } else {
             flash('success', 'Đặt hàng thành công. Vui lòng chờ cửa hàng xác nhận.');
         }
@@ -171,7 +171,7 @@ class OrderController
         $canCancel = in_array($order['trang_thai_don'], Order::CUSTOMER_CANCELLABLE, true);
 
         $canPay = $order['phuong_thuc_thanh_toan'] === 'internet_banking'
-            && $order['trang_thai_thanh_toan'] === 'doi_thanh_toan'
+            && in_array($order['trang_thai_thanh_toan'], ['doi_thanh_toan', 'chua_thanh_toan'], true)
             && !in_array($order['trang_thai_don'], ['da_huy', 'bi_tu_choi'], true);
 
         require __DIR__ . '/../Views/customer/order_detail.php';
@@ -206,7 +206,7 @@ class OrderController
     }
 
     /**
-     * MÔ PHỎNG thanh toán internet banking (chưa nối cổng thanh toán thật).
+     * Khởi tạo thanh toán VNPAY Sandbox và chuyển hướng khách sang cổng VNPAY.
      */
     public function pay(): void
     {
@@ -214,12 +214,116 @@ class OrderController
         verify_csrf();
 
         $orderId = (int)($_POST['ma_don_hang'] ?? 0);
+        $order = $this->orderModel->findForUser($orderId, (int)$user['ma_nguoi_dung']);
 
-        try {
-            $code = $this->orderModel->markPaidSimulated($orderId, (int)$user['ma_nguoi_dung']);
-            flash('success', 'Thanh toán (mô phỏng) thành công. Mã giao dịch: ' . $code);
-        } catch (DomainException $e) {
-            flash('error', $e->getMessage());
+        if (!$order) {
+            flash('error', 'Không tìm thấy đơn hàng.');
+            redirect('index.php?route=orders');
+        }
+
+        if ($order['phuong_thuc_thanh_toan'] !== 'internet_banking'
+            || $order['trang_thai_thanh_toan'] === 'da_thanh_toan'
+            || in_array($order['trang_thai_don'], ['da_huy', 'bi_tu_choi'], true)) {
+            flash('error', 'Đơn hàng không cần hoặc không thể thanh toán online.');
+            redirect('index.php?route=order&id=' . $orderId);
+        }
+
+        $vnp = require __DIR__ . '/../../config/vnpay.php';
+
+        // tong_tien trong DB đã bao gồm phí giao hàng (subtotal + fee)
+        $amount = (int)round((float)$order['tong_tien'] * 100);
+        $txnRef = $orderId . '_' . time();
+
+        $inputData = [
+            'vnp_Version'    => '2.1.0',
+            'vnp_TmnCode'    => $vnp['tmn_code'],
+            'vnp_Amount'     => $amount,
+            'vnp_Command'    => 'pay',
+            'vnp_CreateDate' => date('YmdHis'),
+            'vnp_CurrCode'   => 'VND',
+            'vnp_IpAddr'     => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            'vnp_Locale'     => 'vn',
+            'vnp_OrderInfo'  => 'Thanh toan don hang #' . $orderId,
+            'vnp_OrderType'  => 'other',
+            'vnp_ReturnUrl'  => $vnp['return_url'],
+            'vnp_TxnRef'     => $txnRef,
+        ];
+
+        ksort($inputData);
+        $query = '';
+        $hashData = '';
+        $i = 0;
+        foreach ($inputData as $key => $value) {
+            if ($i === 1) {
+                $hashData .= '&' . urlencode($key) . '=' . urlencode((string)$value);
+            } else {
+                $hashData .= urlencode($key) . '=' . urlencode((string)$value);
+                $i = 1;
+            }
+            $query .= urlencode($key) . '=' . urlencode((string)$value) . '&';
+        }
+
+        $vnpSecureHash = hash_hmac('sha512', $hashData, $vnp['hash_secret']);
+        $paymentUrl = $vnp['url'] . '?' . $query . 'vnp_SecureHash=' . $vnpSecureHash;
+
+        header('Location: ' . $paymentUrl);
+        exit;
+    }
+
+    /**
+     * Đón kết quả thanh toán từ VNPAY Sandbox trả về.
+     */
+    public function vnpayReturn(): void
+    {
+        $user = require_role('khach_hang');
+
+        $vnp = require __DIR__ . '/../../config/vnpay.php';
+        $inputData = [];
+        foreach ($_GET as $key => $value) {
+            if (str_starts_with($key, 'vnp_')) {
+                $inputData[$key] = $value;
+            }
+        }
+
+        $vnpSecureHash = (string)($inputData['vnp_SecureHash'] ?? '');
+        unset($inputData['vnp_SecureHash'], $inputData['vnp_SecureHashType']);
+        ksort($inputData);
+
+        $hashData = '';
+        $i = 0;
+        foreach ($inputData as $key => $value) {
+            if ($i === 1) {
+                $hashData .= '&' . urlencode($key) . '=' . urlencode((string)$value);
+            } else {
+                $hashData .= urlencode($key) . '=' . urlencode((string)$value);
+                $i = 1;
+            }
+        }
+
+        $secureHash = hash_hmac('sha512', $hashData, $vnp['hash_secret']);
+        $txnRef = (string)($inputData['vnp_TxnRef'] ?? '');
+        $orderId = (int)explode('_', $txnRef)[0];
+
+        if (!hash_equals($secureHash, $vnpSecureHash)) {
+            flash('error', 'Chữ ký VNPAY không hợp lệ.');
+            redirect('index.php?route=orders');
+        }
+
+        $responseCode = (string)($inputData['vnp_ResponseCode'] ?? '');
+        $transactionNo = (string)($inputData['vnp_TransactionNo'] ?? $txnRef);
+        $success = ($responseCode === '00');
+
+        $this->orderModel->updatePayment(
+            $orderId,
+            (int)$user['ma_nguoi_dung'],
+            $transactionNo,
+            $success
+        );
+
+        if ($success) {
+            flash('success', "Thanh toán VNPAY thành công! Mã giao dịch: {$transactionNo}");
+        } else {
+            flash('error', "Thanh toán VNPAY thất bại (Mã lỗi: {$responseCode}). Bạn có thể thử thanh toán lại.");
         }
 
         redirect($this->orderModel->findForUser($orderId, (int)$user['ma_nguoi_dung'])
