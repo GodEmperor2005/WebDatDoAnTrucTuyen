@@ -29,66 +29,124 @@ require __DIR__ . '/../layouts/header.php';
                 <?php endforeach; ?>
             </select>
 
-            <button type="submit" class="btn-tim">Xem công thức</button>
+            <button type="submit" class="btn-tim">
+                Xem công thức
+            </button>
         </form>
     </div>
 
     <?php if (!empty($maMonAn)): ?>
 
-        <!-- Form thêm nguyên liệu -->
-        <div class="khung-form">
-            <h3>Thêm nguyên liệu vào công thức</h3>
+        <!-- Tiêu đề và nút mở popup -->
+        <div class="heading-cong-thuc">
+            <h3>Nguyên liệu trong công thức</h3>
 
-            <form action="index.php?route=branch/recipe-create" method="POST">
+            <button
+                type="button"
+                class="btn-them"
+                id="btnMoPopupCongThuc"
+            >
+                + Thêm nguyên liệu
+            </button>
+        </div>
 
-                <?= csrf_field() ?>
+        <!-- Popup thêm nguyên liệu -->
+        <div
+            class="modal-overlay"
+            id="popupThemCongThuc"
+            aria-hidden="true"
+        >
 
-                <input
-                    type="hidden"
-                    name="ma_mon_an"
-                    value="<?= (int)$maMonAn ?>"
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h3>Thêm nguyên liệu vào công thức</h3>
+
+                    <button
+                        type="button"
+                        id="btnDongPopupCongThuc"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <form
+                    action="index.php?route=branch/recipe-create"
+                    method="POST"
+                    class="modal-form"
                 >
 
-                <div class="form-group">
-                    <label for="ma_nguyen_lieu">Nguyên liệu:</label>
-
-                    <select name="ma_nguyen_lieu" id="ma_nguyen_lieu" required>
-                        <option value="">-- Chọn nguyên liệu --</option>
-
-                        <?php foreach ($nguyenLieus as $nguyenLieu): ?>
-                            <option value="<?= (int)$nguyenLieu['ma_nguyen_lieu'] ?>">
-                                <?= e($nguyenLieu['ten_nguyen_lieu']) ?>
-                                (<?= e($nguyenLieu['don_vi_tinh']) ?>)
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="so_luong_tieu_hao">
-                        Số lượng tiêu hao cho một phần:
-                    </label>
+                    <?= csrf_field() ?>
 
                     <input
-                        type="number"
-                        name="so_luong_tieu_hao"
-                        id="so_luong_tieu_hao"
-                        min="0.01"
-                        step="0.01"
-                        required
-                        placeholder="Ví dụ: 0.25"
+                        type="hidden"
+                        name="ma_mon_an"
+                        value="<?= (int)$maMonAn ?>"
                     >
-                </div>
 
-                <button type="submit" class="btn-them">
-                    Thêm công thức
-                </button>
+                    <div class="form-group">
+                        <label for="ma_nguyen_lieu">
+                            Nguyên liệu:
+                        </label>
 
-            </form>
+                        <select
+                            name="ma_nguyen_lieu"
+                            id="ma_nguyen_lieu"
+                            required
+                        >
+                            <option value="">
+                                -- Chọn nguyên liệu --
+                            </option>
+
+                            <?php foreach ($nguyenLieus as $nguyenLieu): ?>
+                                <option value="<?= (int)$nguyenLieu['ma_nguyen_lieu'] ?>">
+                                    <?= e($nguyenLieu['ten_nguyen_lieu']) ?>
+                                    (<?= e($nguyenLieu['don_vi_tinh']) ?>)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="so_luong_tieu_hao">
+                            Số lượng tiêu hao cho một phần:
+                        </label>
+
+                        <input
+                            type="number"
+                            name="so_luong_tieu_hao"
+                            id="so_luong_tieu_hao"
+                            min="0.01"
+                            step="0.01"
+                            required
+                            placeholder="Ví dụ: 0.25"
+                        >
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn-huy-popup"
+                            id="btnHuyPopupCongThuc"
+                        >
+                            Hủy
+                        </button>
+
+                        <button type="submit" class="btn-them">
+                            Thêm công thức
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
         </div>
 
         <!-- Danh sách công thức -->
         <div class="khung-danh-sach">
+
             <h3>Danh sách nguyên liệu trong công thức</h3>
 
             <?php if (!empty($congThucs)): ?>
@@ -165,10 +223,52 @@ require __DIR__ . '/../layouts/header.php';
                 </p>
 
             <?php endif; ?>
+
         </div>
 
     <?php endif; ?>
 
 </div>
+
+<!-- JavaScript popup -->
+<script>
+(function () {
+
+    const modal = document.getElementById('popupThemCongThuc');
+
+    if (!modal) return;
+
+    const btnOpen = document.getElementById('btnMoPopupCongThuc');
+    const btnClose = document.getElementById('btnDongPopupCongThuc');
+    const btnCancel = document.getElementById('btnHuyPopupCongThuc');
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    btnOpen.addEventListener('click', openModal);
+    btnClose.addEventListener('click', closeModal);
+    btnCancel.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+})();
+</script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

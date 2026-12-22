@@ -6,48 +6,74 @@ require __DIR__ . '/../layouts/header.php';
 
 <div class="quan-ly-danh-muc">
 
-    <h2>Quản lý danh mục món ăn</h2>
+    <div class="heading-danh-muc">
+        <h2>Quản lý danh mục món ăn</h2>
 
-    <!-- Form thêm danh mục -->
-    <div class="khung-form">
-
-        <h3>Thêm danh mục mới</h3>
-
-        <form
-            action="index.php?route=branch/category-create"
-            method="POST"
-        >
-
-            <?= csrf_field() ?>
-
-            <label for="ten_danh_muc">Tên danh mục</label>
-
-            <input
-                type="text"
-                id="ten_danh_muc"
-                name="ten_danh_muc"
-                maxlength="100"
-                placeholder="Nhập tên danh mục"
-                required
-            >
-
-            <label for="mo_ta">Mô tả</label>
-
-            <textarea
-                id="mo_ta"
-                name="mo_ta"
-                placeholder="Nhập mô tả danh mục"
-            ></textarea>
-
-            <button type="submit">
-                Thêm danh mục
-            </button>
-
-        </form>
-
+        <button type="button" class="btn btn-primary" id="btnMoPopup">
+            + Thêm danh mục
+        </button>
     </div>
 
-    <!-- Danh sách danh mục -->
+    <!-- Popup thêm danh mục -->
+    <div class="modal-overlay" id="popupThemDanhMuc" aria-hidden="true">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h3>Thêm danh mục mới</h3>
+
+                <button type="button" id="btnDongPopup">
+                    &times;
+                </button>
+            </div>
+
+            <form
+                action="index.php?route=branch/category-create"
+                method="POST"
+                class="modal-form"
+            >
+
+                <?= csrf_field() ?>
+
+                <div class="form-group">
+                    <label for="ten_danh_muc">Tên danh mục</label>
+
+                    <input
+                        type="text"
+                        id="ten_danh_muc"
+                        name="ten_danh_muc"
+                        maxlength="100"
+                        placeholder="Nhập tên danh mục"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="mo_ta">Mô tả</label>
+
+                    <textarea
+                        id="mo_ta"
+                        name="mo_ta"
+                        placeholder="Nhập mô tả danh mục"
+                    ></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnHuyPopup">
+                        Hủy
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Thêm danh mục
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Danh sách danh mục: giữ nguyên -->
     <div class="khung-danh-sach">
 
         <h3>Danh sách danh mục</h3>
@@ -128,6 +154,45 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 
 </div>
+
+<!-- JavaScript mở và đóng popup -->
+<script>
+(function () {
+
+    const modal = document.getElementById('popupThemDanhMuc');
+
+    const btnOpen = document.getElementById('btnMoPopup');
+    const btnClose = document.getElementById('btnDongPopup');
+    const btnCancel = document.getElementById('btnHuyPopup');
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    btnOpen.addEventListener('click', openModal);
+    btnClose.addEventListener('click', closeModal);
+    btnCancel.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+})();
+</script>
 
 <?php
 // Nạp Footer chung của website

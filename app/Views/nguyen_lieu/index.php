@@ -6,59 +6,93 @@ require __DIR__ . '/../layouts/header.php';
 
 <div class="quan-ly-nguyen-lieu">
 
-    <h2>Quản lý nguyên liệu</h2>
+    <div class="heading-nguyen-lieu">
+        <h2>Quản lý nguyên liệu</h2>
 
-    <!-- Form thêm nguyên liệu -->
-    <div class="khung-form">
-
-        <h3>Thêm nguyên liệu mới</h3>
-
-        <form
-            action="index.php?route=branch/ingredient-create"
-            method="POST"
-        >
-
-            <?= csrf_field() ?>
-
-            <label for="ten_nguyen_lieu">Tên nguyên liệu</label>
-
-            <input
-                type="text"
-                id="ten_nguyen_lieu"
-                name="ten_nguyen_lieu"
-                maxlength="100"
-                placeholder="Nhập tên nguyên liệu"
-                required
-            >
-
-            <label for="don_vi_tinh">Đơn vị tính</label>
-
-            <input
-                type="text"
-                id="don_vi_tinh"
-                name="don_vi_tinh"
-                maxlength="50"
-                placeholder="Ví dụ: kg, gram, ml..."
-                required
-            >
-
-            <label for="mo_ta">Mô tả</label>
-
-            <textarea
-                id="mo_ta"
-                name="mo_ta"
-                placeholder="Nhập mô tả nguyên liệu"
-            ></textarea>
-
-            <button type="submit">
-                Thêm nguyên liệu
-            </button>
-
-        </form>
-
+        <button type="button" class="btn btn-primary" id="btnMoPopupNguyenLieu">
+            + Thêm nguyên liệu
+        </button>
     </div>
 
-    <!-- Danh sách nguyên liệu -->
+    <!-- Popup thêm nguyên liệu -->
+    <div class="modal-overlay" id="popupThemNguyenLieu" aria-hidden="true">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h3>Thêm nguyên liệu mới</h3>
+
+                <button type="button" id="btnDongPopupNguyenLieu">
+                    &times;
+                </button>
+            </div>
+
+            <form
+                action="index.php?route=branch/ingredient-create"
+                method="POST"
+                class="modal-form"
+            >
+
+                <?= csrf_field() ?>
+
+                <div class="form-group">
+                    <label for="ten_nguyen_lieu">Tên nguyên liệu</label>
+
+                    <input
+                        type="text"
+                        id="ten_nguyen_lieu"
+                        name="ten_nguyen_lieu"
+                        maxlength="100"
+                        placeholder="Nhập tên nguyên liệu"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="don_vi_tinh">Đơn vị tính</label>
+
+                    <input
+                        type="text"
+                        id="don_vi_tinh"
+                        name="don_vi_tinh"
+                        maxlength="50"
+                        placeholder="Ví dụ: kg, gram, ml..."
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="mo_ta">Mô tả</label>
+
+                    <textarea
+                        id="mo_ta"
+                        name="mo_ta"
+                        placeholder="Nhập mô tả nguyên liệu"
+                    ></textarea>
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="btnHuyPopupNguyenLieu"
+                    >
+                        Hủy
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Thêm nguyên liệu
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Danh sách nguyên liệu: giữ nguyên -->
     <div class="khung-danh-sach">
 
         <h3>Danh sách nguyên liệu</h3>
@@ -144,6 +178,47 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 
 </div>
+
+<!-- JavaScript mở và đóng popup -->
+<script>
+(function () {
+
+    const modal = document.getElementById('popupThemNguyenLieu');
+
+    if (!modal) return;
+
+    const btnOpen = document.getElementById('btnMoPopupNguyenLieu');
+    const btnClose = document.getElementById('btnDongPopupNguyenLieu');
+    const btnCancel = document.getElementById('btnHuyPopupNguyenLieu');
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    btnOpen.addEventListener('click', openModal);
+    btnClose.addEventListener('click', closeModal);
+    btnCancel.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+})();
+</script>
 
 <?php
 // Nạp Footer chung của website

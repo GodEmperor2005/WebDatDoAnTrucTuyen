@@ -146,15 +146,29 @@ class BranchController
      */
     public function index(): void
     {
-        $branch = $this->getManagedBranch();
-        $products = [];
+    $branch = $this->getManagedBranch();
 
-        try {
-            $products = $this->productModel->getByBranch((int)$branch['ma_cua_hang']);
-        } catch (PDOException $e) {
-            error_log('BranchController::index - ' . $e->getMessage());
-            $errorMessage = 'Không thể tải danh sách món ăn.';
-        }
+    $products = [];
+    $categories = [];
+    $errorMessage = '';
+
+    // Lấy danh sách món ăn của chi nhánh
+    try {
+        $products = $this->productModel->getByBranch(
+            (int)$branch['ma_cua_hang']
+        );
+    } catch (PDOException $e) {
+        error_log('BranchController::index - ' . $e->getMessage());
+        $errorMessage = 'Không thể tải danh sách món ăn.';
+    }
+
+    // Lấy danh sách danh mục dùng chung
+    try {
+        $categories = $this->categoryModel->getAll();
+    } catch (PDOException $e) {
+        error_log('BranchController::index categories - ' . $e->getMessage());
+        $errorMessage = 'Không thể tải danh mục món ăn.';
+    }
 
         require __DIR__ . '/../Views/branch/products.php';
     }

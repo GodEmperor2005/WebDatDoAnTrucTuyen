@@ -1,6 +1,7 @@
 <?php
 $branch = $branch ?? [];
 $products = $products ?? [];
+$categories = $categories ?? [];
 
 require __DIR__ . '/../layouts/header.php';
 ?>
@@ -20,12 +21,9 @@ require __DIR__ . '/../layouts/header.php';
             </p>
         </div>
 
-        <a
-            href="index.php?route=branch/product-create"
-            class="btn btn-primary"
-        >
+        <button type="button" class="btn btn-primary js-open-add-modal">
             + Thêm món ăn
-        </a>
+        </button>
     </div>
 
     <?php if (empty($products)): ?>
@@ -33,12 +31,9 @@ require __DIR__ . '/../layouts/header.php';
         <div class="empty-state">
             <p>Chi nhánh chưa có món ăn nào.</p>
 
-            <a
-                href="index.php?route=branch/product-create"
-                class="btn btn-primary"
-            >
+            <button type="button" class="btn btn-primary js-open-add-modal">
                 Thêm món ăn đầu tiên
-            </a>
+            </button>
         </div>
 
     <?php else: ?>
@@ -154,5 +149,130 @@ require __DIR__ . '/../layouts/header.php';
     <?php endif; ?>
 
 </section>
+<div id="popupThemMon" class="modal-overlay" aria-hidden="true">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Thêm món ăn mới</h2>
+
+            <button type="button" id="btnDongPopup">
+                &times;
+            </button>
+        </div>
+
+        <form
+            class="modal-form"
+            action="index.php?route=branch/product-store"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <?= csrf_field() ?>
+
+            <div class="form-group">
+                <label>Tên món ăn</label>
+                <input type="text" name="ten_mon_an" required>
+            </div>
+
+            <div class="form-group">
+                <label>Danh mục</label>
+                <select name="ma_danh_muc" required>
+                    <option value="">-- Chọn danh mục --</option>
+
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= (int)$category['ma_danh_muc'] ?>">
+                            <?= e($category['ten_danh_muc']) ?>
+                        </option>
+                    <?php endforeach; ?>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Giá bán (VNĐ)</label>
+                <input type="number" name="gia_ban" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả</label>
+                <textarea name="mo_ta"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Hình ảnh món ăn</label>
+                <input
+                    type="file"
+                    name="hinh_anh"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="con_hang" checked>
+                    Còn hàng
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btnHuyPopup">
+                    Hủy
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Thêm món ăn
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+<script>
+(function () {
+    const modal = document.getElementById('popupThemMon');
+
+    if (!modal) return;
+
+    const openButtons = document.querySelectorAll('.js-open-add-modal');
+    const btnClose = document.getElementById('btnDongPopup');
+    const btnCancel = document.getElementById('btnHuyPopup');
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    openButtons.forEach(function (button) {
+        button.addEventListener('click', openModal);
+    });
+
+    if (btnClose) {
+        btnClose.addEventListener('click', closeModal);
+    }
+
+    if (btnCancel) {
+        btnCancel.addEventListener('click', closeModal);
+    }
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+})();
+</script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

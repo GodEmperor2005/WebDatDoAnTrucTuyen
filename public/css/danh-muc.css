@@ -152,3 +152,112 @@
         min-width: 600px;
     }
 }
+/* ---------- Tiêu đề quản lý danh mục ---------- */
+
+.heading-danh-muc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.heading-danh-muc h2 {
+    margin-bottom: 0;
+}
+
+/* ---------- Popup thêm danh mục ---------- */
+
+#popupThemDanhMuc .modal-content {
+    width: 100%;
+    max-width: 520px;
+    padding: 25px;
+    background: #fff;
+    border-radius: 14px;
+}
+
+#popupThemDanhMuc .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+#popupThemDanhMuc .modal-header h3 {
+    margin: 0;
+    color: #263238;
+}
+
+#popupThemDanhMuc .modal-header button {
+    border: none;
+    background: transparent;
+    color: #555;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+#popupThemDanhMuc .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#popupThemDanhMuc .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#popupThemDanhMuc .form-group label {
+    font-weight: 600;
+    color: #263238;
+}
+
+#popupThemDanhMuc .form-group input,
+#popupThemDanhMuc .form-group textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+#popupThemDanhMuc .form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#popupThemDanhMuc .form-group input:focus,
+#popupThemDanhMuc .form-group textarea:focus {
+    border-color: #E85D25;
+    outline: none;
+}
+
+#popupThemDanhMuc .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 15px;
+    border-top: 1px solid #e8eaf0;
+}
+
+#popupThemDanhMuc .modal-footer button {
+    margin: 0;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+    .heading-danh-muc {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #popupThemDanhMuc .modal-content {
+        padding: 18px;
+    }
+}
