@@ -7,11 +7,11 @@ class NguyenLieu
 
     public function __construct()
     {
-        $this->db = Database::connect();
+        $this->db = CoSoDuLieu::ketNoi();
     }
 
     // Lấy danh sách tất cả nguyên liệu
-    public function getAll(): array
+    public function layTatCa(): array
     {
         $sql = "SELECT *
                 FROM NGUYEN_LIEU
@@ -21,7 +21,7 @@ class NguyenLieu
     }
 
     // Lấy nguyên liệu theo mã
-    public function getById(int $id): array|false
+    public function layTheoMa(int $id): array|false
     {
         $sql = "SELECT *
                 FROM NGUYEN_LIEU
@@ -34,7 +34,7 @@ class NguyenLieu
     }
 
     // Kiểm tra tên nguyên liệu đã tồn tại
-    public function isNameExists(string $ten, int $excludeId = 0): bool
+    public function tenDaTonTai(string $ten, int $excludeId = 0): bool
     {
         $sql = "SELECT COUNT(*)
                 FROM NGUYEN_LIEU
@@ -54,7 +54,7 @@ class NguyenLieu
     }
 
     // Thêm nguyên liệu
-    public function create(array $data): bool
+    public function them(array $data): bool
     {
         $sql = "INSERT INTO NGUYEN_LIEU
                     (ten_nguyen_lieu, don_vi_tinh, mo_ta)
@@ -71,7 +71,7 @@ class NguyenLieu
     }
 
     // Cập nhật nguyên liệu
-    public function update(int $id, array $data): bool
+    public function capNhat(int $id, array $data): bool
     {
         $sql = "UPDATE NGUYEN_LIEU
                 SET ten_nguyen_lieu = :ten,
@@ -90,7 +90,7 @@ class NguyenLieu
     }
 
     // Xóa nguyên liệu
-    public function delete(int $id): bool
+    public function xoa(int $id): bool
     {
         $sql = "DELETE FROM NGUYEN_LIEU
                 WHERE ma_nguyen_lieu = :id";

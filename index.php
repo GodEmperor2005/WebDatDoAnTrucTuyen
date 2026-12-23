@@ -35,37 +35,37 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/app/Core/Database.php';
-require_once __DIR__ . '/app/Core/helpers.php';
+require_once __DIR__ . '/app/Core/CoSoDuLieu.php';
+require_once __DIR__ . '/app/Core/ham_ho_tro.php';
 
-require_once __DIR__ . '/app/Core/Model.php';
+require_once __DIR__ . '/app/Core/MoHinh.php';
 
-require_once __DIR__ . '/app/Models/User.php';
-require_once __DIR__ . '/app/Models/Branch.php';
-require_once __DIR__ . '/app/Models/Category.php';
-require_once __DIR__ . '/app/Models/Product.php';
-require_once __DIR__ . '/app/Models/Cart.php';
-require_once __DIR__ . '/app/Models/Order.php';
-require_once __DIR__ . '/app/Models/Ingredient.php';
-require_once __DIR__ . '/app/Models/StockReceipt.php';
+require_once __DIR__ . '/app/Models/NguoiDung.php';
+require_once __DIR__ . '/app/Models/ChiNhanh.php';
+require_once __DIR__ . '/app/Models/DanhMuc.php';
+require_once __DIR__ . '/app/Models/MonAn.php';
+require_once __DIR__ . '/app/Models/GioHang.php';
+require_once __DIR__ . '/app/Models/DonHang.php';
+require_once __DIR__ . '/app/Models/NguyenLieuKho.php';
+require_once __DIR__ . '/app/Models/PhieuKho.php';
 require_once __DIR__ . '/app/Models/NguyenLieu.php';
 require_once __DIR__ . '/app/Models/CongThuc.php';
 
 try {
-    $routes = require __DIR__ . '/routes/web.php';
+    $routes = require __DIR__ . '/routes/tuyen_duong.php';
 
     $route = $_GET['route'] ?? 'home';
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
     if (!is_string($route) || !isset($routes[$route])) {
-        abort(404);
+        dung_loi(404);
     }
 
     $definition = $routes[$route];
     $action = $definition['actions'][$method] ?? null;
 
     if ($action === null) {
-        abort(405, 'Phương thức yêu cầu không được hỗ trợ.');
+        dung_loi(405, 'Phương thức yêu cầu không được hỗ trợ.');
     }
 
     // Tên controller chỉ lấy từ routes/web.php (không lấy từ người dùng)
@@ -87,7 +87,7 @@ try {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Đã xảy ra lỗi</title>
-        <link rel="stylesheet" href="public/css/error.css">
+        <link rel="stylesheet" href="public/css/loi.css">
     </head>
     <body>
         <main class="error-card">

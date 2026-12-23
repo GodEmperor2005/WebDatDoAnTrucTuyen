@@ -1,150 +1,61 @@
 <?php
 
-/*
- * Bảng định tuyến: index.php?route=<tên route>
- * Mỗi route khai báo controller và hàm xử lý theo từng phương thức HTTP.
- * Phương thức không khai báo sẽ bị từ chối (405).
- */
 return [
-    // Tài khoản
+    // Tài khoản (XacThucController)
     'login' => [
-        'controller' => 'AuthController',
-        'actions' => ['GET' => 'showLogin', 'POST' => 'login'],
+        'controller' => 'XacThucController',
+        'actions' => ['GET' => 'formDangNhap', 'POST' => 'dangNhap'],
     ],
     'register' => [
-        'controller' => 'AuthController',
-        'actions' => ['GET' => 'showRegister', 'POST' => 'register'],
+        'controller' => 'XacThucController',
+        'actions' => ['GET' => 'formDangKy', 'POST' => 'dangKy'],
     ],
     'logout' => [
-        'controller' => 'AuthController',
-        'actions' => ['POST' => 'logout'],
+        'controller' => 'XacThucController',
+        'actions' => ['POST' => 'dangXuat'],
     ],
 
     // Trang khách hàng
     'home' => [
-        'controller' => 'HomeController',
-        'actions' => ['GET' => 'index'],
+        'controller' => 'TrangChuController',
+        'actions' => ['GET' => 'trangChu'],
     ],
     'products' => [
-        'controller' => 'ProductController',
-        'actions' => ['GET' => 'index'],
+        'controller' => 'MonAnKhachController',
+        'actions' => ['GET' => 'danhSach'],
     ],
 
-    // Quản lý thực đơn của chi nhánh
+    // Quản lý thực đơn của chi nhánh (ChiNhanhMonAnController)
     'branch' => [
-        'controller' => 'BranchController',
-        'actions' => ['GET' => 'index'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['GET' => 'danhSach'],
     ],
     'branch/products' => [
-        'controller' => 'BranchController',
-        'actions' => ['GET' => 'index'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['GET' => 'danhSach'],
     ],
     'branch/product-create' => [
-        'controller' => 'BranchController',
-        'actions' => ['GET' => 'create'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['GET' => 'formThem'],
     ],
     'branch/product-store' => [
-        'controller' => 'BranchController',
-        'actions' => ['POST' => 'store'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['POST' => 'them'],
     ],
     'branch/product-edit' => [
-        'controller' => 'BranchController',
-        'actions' => ['GET' => 'edit'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['GET' => 'formSua'],
     ],
     'branch/product-update' => [
-        'controller' => 'BranchController',
-        'actions' => ['POST' => 'update'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['POST' => 'sua'],
     ],
     'branch/product-delete' => [
-        'controller' => 'BranchController',
-        'actions' => ['POST' => 'delete'],
+        'controller' => 'ChiNhanhMonAnController',
+        'actions' => ['POST' => 'xoa'],
     ],
 
-    // Khách hàng: giỏ hàng
-    'cart' => [
-        'controller' => 'CartController',
-        'actions' => ['GET' => 'index'],
-    ],
-    'cart-add' => [
-        'controller' => 'CartController',
-        'actions' => ['POST' => 'add'],
-    ],
-    'cart-update' => [
-        'controller' => 'CartController',
-        'actions' => ['POST' => 'update'],
-    ],
-    'cart-remove' => [
-        'controller' => 'CartController',
-        'actions' => ['POST' => 'remove'],
-    ],
-
-    // Khách hàng: đặt hàng và theo dõi đơn
-    'checkout' => [
-        'controller' => 'OrderController',
-        'actions' => ['GET' => 'checkout', 'POST' => 'place'],
-    ],
-    'orders' => [
-        'controller' => 'OrderController',
-        'actions' => ['GET' => 'history'],
-    ],
-    'order' => [
-        'controller' => 'OrderController',
-        'actions' => ['GET' => 'show'],
-    ],
-    'order-cancel' => [
-        'controller' => 'OrderController',
-        'actions' => ['POST' => 'cancel'],
-    ],
-    'order-pay' => [
-        'controller' => 'OrderController',
-        'actions' => ['POST' => 'pay'],
-    ],
-
-    // Chi nhánh: xử lý đơn hàng và doanh thu
-    'branch/orders' => [
-        'controller' => 'BranchOrderController',
-        'actions' => ['GET' => 'index'],
-    ],
-    'branch/order-status' => [
-        'controller' => 'BranchOrderController',
-        'actions' => ['POST' => 'updateStatus'],
-    ],
-    'branch/order-reject' => [
-        'controller' => 'BranchOrderController',
-        'actions' => ['POST' => 'reject'],
-    ],
-    'branch/revenue' => [
-        'controller' => 'BranchOrderController',
-        'actions' => ['GET' => 'revenue'],
-    ],
-
-    // Chi nhánh: kho (nguyên liệu, phiếu nhập, phiếu xuất)
-    'branch/inventory' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['GET' => 'index'],
-    ],
-    'branch/ingredient-store' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['POST' => 'storeIngredient'],
-    ],
-    'branch/import-create' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['GET' => 'importCreate'],
-    ],
-    'branch/import-store' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['POST' => 'importStore'],
-    ],
-    'branch/import-show' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['GET' => 'importShow'],
-    ],
-    'branch/export-show' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['GET' => 'exportShow'],
-    ],
-
-    // Chi nhánh: danh mục món ăn
+    // Quản lý danh mục (DanhMucController)
     'branch/categories' => [
         'controller' => 'DanhMucController',
         'actions' => ['GET' => 'index'],
@@ -166,7 +77,7 @@ return [
         'actions' => ['POST' => 'xoa'],
     ],
 
-    // Chi nhánh: quản lý danh mục nguyên liệu (thêm/sửa/xóa)
+    // Quản lý nguyên liệu (NguyenLieuController)
     'branch/ingredients' => [
         'controller' => 'NguyenLieuController',
         'actions' => ['GET' => 'index'],
@@ -188,7 +99,7 @@ return [
         'actions' => ['POST' => 'delete'],
     ],
 
-    // Chi nhánh: công thức món ăn (định lượng nguyên liệu cho mỗi món)
+    // Quản lý công thức món ăn (CongThucController)
     'branch/recipes' => [
         'controller' => 'CongThucController',
         'actions' => ['GET' => 'index'],
@@ -209,20 +120,96 @@ return [
         'controller' => 'CongThucController',
         'actions' => ['POST' => 'delete'],
     ],
-    'branch/export-create' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['GET' => 'exportCreate'],
+
+    // Khách hàng: giỏ hàng (GioHangController)
+    'cart' => [
+        'controller' => 'GioHangController',
+        'actions' => ['GET' => 'danhSach'],
     ],
-    'branch/export-store' => [
-        'controller' => 'BranchInventoryController',
-        'actions' => ['POST' => 'exportStore'],
+    'cart-add' => [
+        'controller' => 'GioHangController',
+        'actions' => ['POST' => 'them'],
+    ],
+    'cart-update' => [
+        'controller' => 'GioHangController',
+        'actions' => ['POST' => 'capNhat'],
+    ],
+    'cart-remove' => [
+        'controller' => 'GioHangController',
+        'actions' => ['POST' => 'xoa'],
+    ],
+
+    // Khách hàng: đặt hàng và theo dõi đơn (DonHangController)
+    'checkout' => [
+        'controller' => 'DonHangController',
+        'actions' => ['GET' => 'thanhToan', 'POST' => 'datHang'],
+    ],
+    'orders' => [
+        'controller' => 'DonHangController',
+        'actions' => ['GET' => 'lichSu'],
+    ],
+    'order' => [
+        'controller' => 'DonHangController',
+        'actions' => ['GET' => 'chiTiet'],
+    ],
+    'order-cancel' => [
+        'controller' => 'DonHangController',
+        'actions' => ['POST' => 'huy'],
     ],
     'order-pay' => [
-        'controller' => 'OrderController',
-        'actions' => ['POST' => 'pay'],
+        'controller' => 'DonHangController',
+        'actions' => ['POST' => 'thanhToanOnline'],
     ],
-    'vnpay-return' => [
-        'controller' => 'OrderController',
-        'actions' => ['GET' => 'vnpayReturn'],
+
+    // Chi nhánh: xử lý đơn hàng và doanh thu (DonHangChiNhanhController)
+    'branch/orders' => [
+        'controller' => 'DonHangChiNhanhController',
+        'actions' => ['GET' => 'danhSach'],
+    ],
+    'branch/order-status' => [
+        'controller' => 'DonHangChiNhanhController',
+        'actions' => ['POST' => 'capNhatTrangThai'],
+    ],
+    'branch/order-reject' => [
+        'controller' => 'DonHangChiNhanhController',
+        'actions' => ['POST' => 'tuChoi'],
+    ],
+    'branch/revenue' => [
+        'controller' => 'DonHangChiNhanhController',
+        'actions' => ['GET' => 'doanhThu'],
+    ],
+
+    // Chi nhánh: kho (KhoChiNhanhController)
+    'branch/inventory' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['GET' => 'danhSach'],
+    ],
+    'branch/ingredient-store' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['POST' => 'themNguyenLieu'],
+    ],
+    'branch/import-create' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['GET' => 'formPhieuNhap'],
+    ],
+    'branch/import-store' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['POST' => 'luuPhieuNhap'],
+    ],
+    'branch/import-show' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['GET' => 'chiTietPhieuNhap'],
+    ],
+    'branch/export-create' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['GET' => 'formPhieuXuat'],
+    ],
+    'branch/export-store' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['POST' => 'luuPhieuXuat'],
+    ],
+    'branch/export-show' => [
+        'controller' => 'KhoChiNhanhController',
+        'actions' => ['GET' => 'chiTietPhieuXuat'],
     ],
 ];

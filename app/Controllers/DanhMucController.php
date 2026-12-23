@@ -3,13 +3,13 @@
 
 class DanhMucController
 {
-    private Category $danhMucModel;
-    private Branch $chiNhanhModel;
+    private DanhMuc $danhMucModel;
+    private ChiNhanh $chiNhanhModel;
 
     public function __construct()
     {
-        $this->danhMucModel = new Category();
-        $this->chiNhanhModel = new Branch();
+        $this->danhMucModel = new DanhMuc();
+        $this->chiNhanhModel = new ChiNhanh();
     }
 
     // Kiểm tra quyền quản lý chi nhánh
@@ -26,7 +26,7 @@ class DanhMucController
             !$nguoiDung ||
             ($nguoiDung['vai_tro'] ?? '') !== 'quan_ly_chi_nhanh'
         ) {
-            redirect('index.php?route=login');
+            chuyen_huong('index.php?route=login');
         }
 
         $maNguoiDung = (int)($nguoiDung['ma_nguoi_dung'] ?? 0);
@@ -37,7 +37,7 @@ class DanhMucController
         }
 
         // Kiểm tra người dùng đã được gán chi nhánh chưa
-        $chiNhanh = $this->chiNhanhModel->getByManager($maNguoiDung);
+        $chiNhanh = $this->chiNhanhModel->layTheoQuanLy($maNguoiDung);
 
         if (!$chiNhanh) {
             http_response_code(403);
@@ -66,14 +66,14 @@ class DanhMucController
     }
 
     // Hiển thị danh sách danh mục
-    public function index(): void
+    public function danhSach(): void
     {
         $this->kiemTraQuyen();
 
         try {
-            $danhMucs = $this->danhMucModel->getAll();
+            $danhMucs = $this->danhMucModel->layTatCa();
 
-            require __DIR__ . '/../Views/danh_muc/index.php';
+            require __DIR__ . '/../Views/danh_muc/danh_sach.php';
 
         } catch (Throwable $e) {
             error_log($e->getMessage());
@@ -88,11 +88,11 @@ class DanhMucController
     {
         $this->kiemTraQuyen();
 
-        if (!is_post()) {
-            redirect('index.php?route=branch/categories');
+        if (!la_post()) {
+            chuyen_huong('index.php?route=branch/categories');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
         $tenDanhMuc = trim($_POST['ten_danh_muc'] ?? '');
         $moTa = trim($_POST['mo_ta'] ?? '');
@@ -101,31 +101,31 @@ class DanhMucController
         $loi = $this->kiemTraTenDanhMuc($tenDanhMuc);
 
         if ($loi !== null) {
-            flash('error', $loi);
-            redirect('index.php?route=branch/categories');
+            thong_bao('error', $loi);
+            chuyen_huong('index.php?route=branch/categories');
         }
 
         try {
             // Kiểm tra tên danh mục đã tồn tại chưa
-            if ($this->danhMucModel->isNameExists($tenDanhMuc)) {
-                flash('error', 'Tên danh mục đã tồn tại.');
-                redirect('index.php?route=branch/categories');
+            if ($this->danhMucModel->tenDaTonTai($tenDanhMuc)) {
+                thong_bao('error', 'Tên danh mục đã tồn tại.');
+                chuyen_huong('index.php?route=branch/categories');
             }
 
-            $this->danhMucModel->create([
+            $this->danhMucModel->them([
                 'ten_danh_muc' => $tenDanhMuc,
                 'mo_ta' => $moTa
             ]);
 
-            flash('success', 'Thêm danh mục thành công!');
+            thong_bao('success', 'Thêm danh mục thành công!');
 
         } catch (PDOException $e) {
             error_log($e->getMessage());
 
-            flash('error', 'Không thể thêm danh mục. Vui lòng kiểm tra lại dữ liệu.');
+            thong_bao('error', 'Không thể thêm danh mục. Vui lòng kiểm tra lại dữ liệu.');
         }
 
-        redirect('index.php?route=branch/categories');
+        chuyen_huong('index.php?route=branch/categories');
     }
 
     // Hiển thị form sửa danh mục
@@ -136,16 +136,16 @@ class DanhMucController
         $maDanhMuc = (int)($_GET['id'] ?? 0);
 
         if ($maDanhMuc <= 0) {
-            flash('error', 'Mã danh mục không hợp lệ.');
-            redirect('index.php?route=branch/categories');
+            thong_bao('error', 'Mã danh mục không hợp lệ.');
+            chuyen_huong('index.php?route=branch/categories');
         }
 
         try {
-            $danhMuc = $this->danhMucModel->getById($maDanhMuc);
+            $danhMuc = $this->danhMucModel->layTheoMa($maDanhMuc);
 
             if (!$danhMuc) {
-                flash('error', 'Danh mục không tồn tại.');
-                redirect('index.php?route=branch/categories');
+                thong_bao('error', 'Danh mục không tồn tại.');
+                chuyen_huong('index.php?route=branch/categories');
             }
 
             require __DIR__ . '/../Views/danh_muc/sua.php';
@@ -153,8 +153,8 @@ class DanhMucController
         } catch (Throwable $e) {
             error_log($e->getMessage());
 
-            flash('error', 'Không thể tải thông tin danh mục.');
-            redirect('index.php?route=branch/categories');
+            thong_bao('error', 'Không thể tải thông tin danh mục.');
+            chuyen_huong('index.php?route=branch/categories');
         }
     }
 
@@ -163,57 +163,57 @@ class DanhMucController
     {
         $this->kiemTraQuyen();
 
-        if (!is_post()) {
-            redirect('index.php?route=branch/categories');
+        if (!la_post()) {
+            chuyen_huong('index.php?route=branch/categories');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
         $maDanhMuc = (int)($_POST['ma_danh_muc'] ?? 0);
         $tenDanhMuc = trim($_POST['ten_danh_muc'] ?? '');
         $moTa = trim($_POST['mo_ta'] ?? '');
 
         if ($maDanhMuc <= 0) {
-            flash('error', 'Mã danh mục không hợp lệ.');
-            redirect('index.php?route=branch/categories');
+            thong_bao('error', 'Mã danh mục không hợp lệ.');
+            chuyen_huong('index.php?route=branch/categories');
         }
 
         $loi = $this->kiemTraTenDanhMuc($tenDanhMuc);
 
         if ($loi !== null) {
-            flash('error', $loi);
-            redirect('index.php?route=branch/category-edit&id=' . $maDanhMuc);
+            thong_bao('error', $loi);
+            chuyen_huong('index.php?route=branch/category-edit&id=' . $maDanhMuc);
         }
 
         try {
             // Kiểm tra danh mục có tồn tại không
-            $danhMuc = $this->danhMucModel->getById($maDanhMuc);
+            $danhMuc = $this->danhMucModel->layTheoMa($maDanhMuc);
 
             if (!$danhMuc) {
-                flash('error', 'Danh mục không tồn tại.');
-                redirect('index.php?route=branch/categories');
+                thong_bao('error', 'Danh mục không tồn tại.');
+                chuyen_huong('index.php?route=branch/categories');
             }
 
             // Kiểm tra tên mới có bị trùng không
-            if ($this->danhMucModel->isNameExists($tenDanhMuc, $maDanhMuc)) {
-                flash('error', 'Tên danh mục đã tồn tại.');
-                redirect('index.php?route=branch/category-edit&id=' . $maDanhMuc);
+            if ($this->danhMucModel->tenDaTonTai($tenDanhMuc, $maDanhMuc)) {
+                thong_bao('error', 'Tên danh mục đã tồn tại.');
+                chuyen_huong('index.php?route=branch/category-edit&id=' . $maDanhMuc);
             }
 
-            $this->danhMucModel->update($maDanhMuc, [
+            $this->danhMucModel->capNhat($maDanhMuc, [
                 'ten_danh_muc' => $tenDanhMuc,
                 'mo_ta' => $moTa
             ]);
 
-            flash('success', 'Cập nhật danh mục thành công!');
+            thong_bao('success', 'Cập nhật danh mục thành công!');
 
         } catch (PDOException $e) {
             error_log($e->getMessage());
 
-            flash('error', 'Không thể cập nhật danh mục.');
+            thong_bao('error', 'Không thể cập nhật danh mục.');
         }
 
-        redirect('index.php?route=branch/categories');
+        chuyen_huong('index.php?route=branch/categories');
     }
 
     // Xóa danh mục
@@ -221,38 +221,38 @@ class DanhMucController
     {
         $this->kiemTraQuyen();
 
-        if (!is_post()) {
-            redirect('index.php?route=branch/categories');
+        if (!la_post()) {
+            chuyen_huong('index.php?route=branch/categories');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
         $maDanhMuc = (int)($_POST['ma_danh_muc'] ?? 0);
 
         if ($maDanhMuc <= 0) {
-            flash('error', 'Mã danh mục không hợp lệ.');
-            redirect('index.php?route=branch/categories');
+            thong_bao('error', 'Mã danh mục không hợp lệ.');
+            chuyen_huong('index.php?route=branch/categories');
         }
 
         try {
             // Kiểm tra danh mục có tồn tại không
-            $danhMuc = $this->danhMucModel->getById($maDanhMuc);
+            $danhMuc = $this->danhMucModel->layTheoMa($maDanhMuc);
 
             if (!$danhMuc) {
-                flash('error', 'Danh mục không tồn tại hoặc đã bị xóa.');
-                redirect('index.php?route=branch/categories');
+                thong_bao('error', 'Danh mục không tồn tại hoặc đã bị xóa.');
+                chuyen_huong('index.php?route=branch/categories');
             }
 
-            $this->danhMucModel->delete($maDanhMuc);
+            $this->danhMucModel->xoa($maDanhMuc);
 
-            flash('success', 'Xóa danh mục thành công!');
+            thong_bao('success', 'Xóa danh mục thành công!');
 
         } catch (PDOException $e) {
             error_log($e->getMessage());
 
-            flash('error', 'Không thể xóa danh mục.');
+            thong_bao('error', 'Không thể xóa danh mục.');
         }
 
-        redirect('index.php?route=branch/categories');
+        chuyen_huong('index.php?route=branch/categories');
     }
 }

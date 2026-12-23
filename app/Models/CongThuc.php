@@ -7,11 +7,11 @@ class CongThuc
 
     public function __construct()
     {
-        $this->db = Database::connect();
+        $this->db = CoSoDuLieu::ketNoi();
     }
 
     // Lấy danh sách món ăn của một cửa hàng
-    public function getMonAnTheoCuaHang(int $maCuaHang): array
+    public function layMonAnTheoCuaHang(int $maCuaHang): array
     {
         $sql = "SELECT ma_mon_an, ten_mon_an
                 FROM MON_AN
@@ -25,7 +25,7 @@ class CongThuc
     }
 
     // Lấy danh sách nguyên liệu trong công thức của một món
-    public function getByMonAn(int $maMonAn, int $maCuaHang): array
+    public function layTheoMonAn(int $maMonAn, int $maCuaHang): array
     {
         $sql = "SELECT
                     CT.ma_cong_thuc,
@@ -53,7 +53,7 @@ class CongThuc
     }
 
     // Lấy một dòng công thức theo mã (chỉ khi món thuộc cửa hàng $maCuaHang)
-    public function getById(int $maCongThuc, int $maCuaHang): array|false
+    public function layTheoMa(int $maCongThuc, int $maCuaHang): array|false
     {
         $sql = "SELECT
                     CT.ma_cong_thuc,
@@ -81,7 +81,7 @@ class CongThuc
     }
 
     // Lấy nguyên liệu chưa được thêm vào công thức
-    public function getNguyenLieuChuaCo(int $maMonAn, int $maCuaHang): array
+    public function layNguyenLieuChuaCo(int $maMonAn, int $maCuaHang): array
     {
         $sql = "SELECT NL.ma_nguyen_lieu,
                     NL.ten_nguyen_lieu,
@@ -114,7 +114,7 @@ class CongThuc
 
 
     // Thêm nguyên liệu vào công thức
-    public function create(
+    public function them(
         int $maMonAn,
         int $maNguyenLieu,
         float $soLuong,
@@ -151,7 +151,7 @@ class CongThuc
     }
 
     // Cập nhật số lượng tiêu hao
-    public function update(
+    public function capNhat(
         int $maCongThuc,
         float $soLuong,
         int $maCuaHang
@@ -176,7 +176,7 @@ class CongThuc
     }
 
     // Xóa nguyên liệu khỏi công thức
-    public function delete(int $maCongThuc, int $maCuaHang): bool
+    public function xoa(int $maCongThuc, int $maCuaHang): bool
     {
         $sql = "DELETE FROM CT
                 FROM CONG_THUC_MON_AN CT

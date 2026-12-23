@@ -1,7 +1,7 @@
 
 <?php
 // Nạp Header chung của website
-require __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../bo_cuc/dau_trang.php';
 ?>
 
 <div class="quan-ly-danh-muc">
@@ -196,5 +196,5 @@ require __DIR__ . '/../layouts/header.php';
 
 <?php
 // Nạp Footer chung của website
-require __DIR__ . '/../layouts/footer.php';
+require __DIR__ . '/../bo_cuc/cuoi_trang.php';
 ?>
