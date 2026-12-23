@@ -22,26 +22,26 @@ class NguyenLieuController
     }
 
     // Hiển thị danh sách nguyên liệu
-    public function index(): void
+    public function danhSach(): void
     {
         $this->kiemTraQuyen();
 
-        $nguyenLieus = $this->nguyenLieuModel->getAll();
+        $nguyenLieus = $this->nguyenLieuModel->layTatCa();
 
-        require __DIR__ . '/../Views/nguyen_lieu/index.php';
+        require __DIR__ . '/../Views/nguyen_lieu/danh_sach.php';
     }
 
     // Thêm nguyên liệu
-    public function create(): void
+    public function them(): void
     {
         $this->kiemTraQuyen();
 
-        if (!is_post()) {
+        if (!la_post()) {
             http_response_code(405);
             exit('Method Not Allowed');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
         try {
             $ten = trim((string)($_POST['ten_nguyen_lieu'] ?? ''));
@@ -52,57 +52,57 @@ class NguyenLieuController
                 throw new Exception('Vui lòng nhập đầy đủ tên và đơn vị tính.');
             }
 
-            if ($this->nguyenLieuModel->isNameExists($ten)) {
+            if ($this->nguyenLieuModel->tenDaTonTai($ten)) {
                 throw new Exception('Tên nguyên liệu đã tồn tại.');
             }
 
-            $this->nguyenLieuModel->create([
+            $this->nguyenLieuModel->them([
                 'ten_nguyen_lieu' => $ten,
                 'don_vi_tinh' => $donVi,
                 'mo_ta' => $moTa !== '' ? $moTa : null
             ]);
 
-            flash('success', 'Thêm nguyên liệu thành công!');
+            thong_bao('success', 'Thêm nguyên liệu thành công!');
 
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            flash('error', 'Không thể thêm nguyên liệu. Vui lòng kiểm tra dữ liệu.');
+            thong_bao('error', 'Không thể thêm nguyên liệu. Vui lòng kiểm tra dữ liệu.');
 
         } catch (Exception $e) {
-            flash('error', $e->getMessage());
+            thong_bao('error', $e->getMessage());
         }
 
-        redirect('index.php?route=branch/ingredients');
+        chuyen_huong('index.php?route=branch/ingredients');
     }
 
     // Hiển thị form sửa nguyên liệu
-    public function edit(): void
+    public function hienThiSua(): void
     {
         $this->kiemTraQuyen();
 
         $id = (int)($_GET['id'] ?? 0);
 
-        $nguyenLieu = $this->nguyenLieuModel->getById($id);
+        $nguyenLieu = $this->nguyenLieuModel->layTheoMa($id);
 
         if (!$nguyenLieu) {
-            flash('error', 'Nguyên liệu không tồn tại.');
-            redirect('index.php?route=branch/ingredients');
+            thong_bao('error', 'Nguyên liệu không tồn tại.');
+            chuyen_huong('index.php?route=branch/ingredients');
         }
 
         require __DIR__ . '/../Views/nguyen_lieu/sua.php';
     }
 
     // Cập nhật nguyên liệu
-    public function update(): void
+    public function capNhat(): void
     {
         $this->kiemTraQuyen();
 
-        if (!is_post()) {
+        if (!la_post()) {
             http_response_code(405);
             exit('Method Not Allowed');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
         try {
             $id = (int)($_POST['ma_nguyen_lieu'] ?? 0);
@@ -110,7 +110,7 @@ class NguyenLieuController
             $donVi = trim((string)($_POST['don_vi_tinh'] ?? ''));
             $moTa = trim((string)($_POST['mo_ta'] ?? ''));
 
-            if ($id <= 0 || !$this->nguyenLieuModel->getById($id)) {
+            if ($id <= 0 || !$this->nguyenLieuModel->layTheoMa($id)) {
                 throw new Exception('Nguyên liệu không tồn tại.');
             }
 
@@ -118,60 +118,60 @@ class NguyenLieuController
                 throw new Exception('Vui lòng nhập đầy đủ tên và đơn vị tính.');
             }
 
-            if ($this->nguyenLieuModel->isNameExists($ten, $id)) {
+            if ($this->nguyenLieuModel->tenDaTonTai($ten, $id)) {
                 throw new Exception('Tên nguyên liệu đã tồn tại.');
             }
 
-            $this->nguyenLieuModel->update($id, [
+            $this->nguyenLieuModel->capNhat($id, [
                 'ten_nguyen_lieu' => $ten,
                 'don_vi_tinh' => $donVi,
                 'mo_ta' => $moTa !== '' ? $moTa : null
             ]);
 
-            flash('success', 'Cập nhật nguyên liệu thành công!');
+            thong_bao('success', 'Cập nhật nguyên liệu thành công!');
 
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            flash('error', 'Không thể cập nhật nguyên liệu.');
+            thong_bao('error', 'Không thể cập nhật nguyên liệu.');
 
         } catch (Exception $e) {
-            flash('error', $e->getMessage());
+            thong_bao('error', $e->getMessage());
         }
 
-        redirect('index.php?route=branch/ingredients');
+        chuyen_huong('index.php?route=branch/ingredients');
     }
 
     // Xóa nguyên liệu
-    public function delete(): void
+    public function xoa(): void
     {
         $this->kiemTraQuyen();
 
-        if (!is_post()) {
+        if (!la_post()) {
             http_response_code(405);
             exit('Method Not Allowed');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
         try {
             $id = (int)($_POST['ma_nguyen_lieu'] ?? 0);
 
-            if ($id <= 0 || !$this->nguyenLieuModel->getById($id)) {
+            if ($id <= 0 || !$this->nguyenLieuModel->layTheoMa($id)) {
                 throw new Exception('Nguyên liệu không tồn tại.');
             }
 
-            $this->nguyenLieuModel->delete($id);
+            $this->nguyenLieuModel->xoa($id);
 
-            flash('success', 'Xóa nguyên liệu thành công!');
+            thong_bao('success', 'Xóa nguyên liệu thành công!');
 
         } catch (PDOException $e) {
             error_log($e->getMessage());
-            flash('error', 'Không thể xóa nguyên liệu vì đang được sử dụng trong dữ liệu khác.');
+            thong_bao('error', 'Không thể xóa nguyên liệu vì đang được sử dụng trong dữ liệu khác.');
 
         } catch (Exception $e) {
-            flash('error', $e->getMessage());
+            thong_bao('error', $e->getMessage());
         }
 
-        redirect('index.php?route=branch/ingredients');
+        chuyen_huong('index.php?route=branch/ingredients');
     }
 }

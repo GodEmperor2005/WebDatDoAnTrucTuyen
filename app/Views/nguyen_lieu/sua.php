@@ -1,7 +1,7 @@
 
 <?php
 // Nạp Header chung của website
-require __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../bo_cuc/dau_trang.php';
 ?>
 
 <div class="quan-ly-nguyen-lieu">
@@ -17,7 +17,7 @@ require __DIR__ . '/../layouts/header.php';
             method="POST"
         >
 
-            <?= csrf_field() ?>
+            <?= o_csrf() ?>
 
             <input
                 type="hidden"
@@ -70,5 +70,5 @@ require __DIR__ . '/../layouts/header.php';
 
 <?php
 // Nạp Footer chung của website
-require __DIR__ . '/../layouts/footer.php';
+require __DIR__ . '/../bo_cuc/chan_trang.php';
 ?>

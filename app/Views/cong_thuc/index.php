@@ -1,6 +1,6 @@
 
 <?php
-require __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../bo_cuc/dau_trang.php';
 ?>
 
 <div class="quan-ly-cong-thuc">
@@ -271,4 +271,4 @@ require __DIR__ . '/../layouts/header.php';
 })();
 </script>
 
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+<?php require __DIR__ . '/../bo_cuc/cuoi_trang.php'; ?>

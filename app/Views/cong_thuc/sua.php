@@ -1,6 +1,6 @@
 
 <?php
-require __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../bo_cuc/dau_trang.php';
 ?>
 
 <div class="quan-ly-cong-thuc">
@@ -10,7 +10,7 @@ require __DIR__ . '/../layouts/header.php';
 
         <form action="index.php?route=branch/recipe-update" method="POST">
 
-            <?= csrf_field() ?>
+            <?= o_csrf() ?>
 
             <input
                 type="hidden"
@@ -82,4 +82,4 @@ require __DIR__ . '/../layouts/header.php';
 
 </div>
 
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+<?php require __DIR__ . '/../bo_cuc/chan_trang.php'; ?>

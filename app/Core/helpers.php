@@ -28,7 +28,7 @@ function abort(int $code, string $message = ''): never
 {
     http_response_code($code);
 
-    $view = __DIR__ . '/../Views/errors/' . $code . '.php';
+    $view = __DIR__ . '/../Views/loi/' . $code . '.php';
 
     if (is_file($view) && filesize($view) > 0) {
         $errorMessage = $message; // header.php sẽ hiển thị biến này

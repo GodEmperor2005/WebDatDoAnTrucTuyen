@@ -3,18 +3,18 @@
 class CongThucController
 {
     private CongThuc $congThucModel;
-    private Branch $branchModel;
+    private ChiNhanh $branchModel;
 
     public function __construct()
     {
         $this->congThucModel = new CongThuc();
-        $this->branchModel = new Branch();
+        $this->branchModel = new ChiNhanh();
     }
 
     /**
      * Kiểm tra tài khoản và lấy chi nhánh đang quản lý.
      */
-    private function getManagedBranch(): ?array
+    private function layChiNhanhQuanLy(): ?array
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
@@ -37,7 +37,7 @@ class CongThucController
             exit('Tài khoản không hợp lệ.');
         }
 
-        $branch = $this->branchModel->getByManager($userId);
+        $branch = $this->branchModel->layTheoQuanLy($userId);
 
         if (!$branch) {
             http_response_code(403);
@@ -55,7 +55,7 @@ class CongThucController
         int $maCuaHang
     ): bool {
         $danhSachMon = $this->congThucModel
-            ->getMonAnTheoCuaHang($maCuaHang);
+            ->layMonAnTheoCuaHang($maCuaHang);
 
         foreach ($danhSachMon as $mon) {
             if ((int)$mon['ma_mon_an'] === $maMonAn) {
@@ -69,13 +69,13 @@ class CongThucController
     /**
      * Hiển thị danh sách công thức.
      */
-    public function index(): void
+    public function danhSach(): void
     {
-        $chiNhanh = $this->getManagedBranch();
+        $chiNhanh = $this->layChiNhanhQuanLy();
         $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
 
         // Lấy danh sách món ăn của chi nhánh
-        $monAns = $this->congThucModel->getMonAnTheoCuaHang($maCuaHang);
+        $monAns = $this->congThucModel->layMonAnTheoCuaHang($maCuaHang);
 
         // Lấy mã món ăn được chọn
         $maMonAn = (int)($_GET['ma_mon_an'] ?? 0);
@@ -95,37 +95,37 @@ class CongThucController
             }
 
             if ($monHopLe) {
-                $congThucs = $this->congThucModel->getByMonAn(
+                $congThucs = $this->congThucModel->layTheoMonAn(
                     $maMonAn,
                     $maCuaHang
                 );
 
-                $nguyenLieus = $this->congThucModel->getNguyenLieuChuaCo(
+                $nguyenLieus = $this->congThucModel->layNguyenLieuChuaCo(
                     $maMonAn,
                     $maCuaHang
                 );
             } else {
                 $maMonAn = 0;
-                flash('error', 'Món ăn không hợp lệ.');
+                thong_bao('error', 'Món ăn không hợp lệ.');
             }
         }
 
-        require_once __DIR__ . '/../Views/cong_thuc/index.php';
+        require_once __DIR__ . '/../Views/cong_thuc/danh_sach.php';
     }
 
     /**
      * Thêm nguyên liệu vào công thức.
      */
-    public function create(): void
+    public function them(): void
     {
-        if (!is_post()) {
+        if (!la_post()) {
             http_response_code(405);
             exit('Phương thức không được phép.');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
-        $chiNhanh = $this->getManagedBranch();
+        $chiNhanh = $this->layChiNhanhQuanLy();
         $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
 
         $maMonAn = (int)($_POST['ma_mon_an'] ?? 0);
@@ -139,8 +139,8 @@ class CongThucController
             !is_numeric($soLuong) ||
             (float)$soLuong <= 0
         ) {
-            flash('error', 'Vui lòng nhập đầy đủ thông tin và định lượng phải lớn hơn 0.');
-            redirect('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
+            thong_bao('error', 'Vui lòng nhập đầy đủ thông tin và định lượng phải lớn hơn 0.');
+            chuyen_huong('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
         }
 
         if (!$this->kiemTraMonAn($maMonAn, $maCuaHang)) {
@@ -149,7 +149,7 @@ class CongThucController
         }
 
         try {
-            $ketQua = $this->congThucModel->create(
+            $ketQua = $this->congThucModel->them(
                 $maMonAn,
                 $maNguyenLieu,
                 (float)$soLuong,
@@ -158,35 +158,35 @@ class CongThucController
 
             if ($ketQua) {
                 // Tự động bật/tắt con_hang theo tồn kho nguyên liệu sau khi thêm công thức
-                (new Product())->syncAvailabilityByBranch($maCuaHang);
-                flash('success', 'Thêm nguyên liệu vào công thức thành công.');
+                (new MonAn())->dongBoTinhTrangTheoChiNhanh($maCuaHang);
+                thong_bao('success', 'Thêm nguyên liệu vào công thức thành công.');
             } else {
-                flash('error', 'Không thể thêm nguyên liệu. Có thể nguyên liệu đã tồn tại trong công thức.');
+                thong_bao('error', 'Không thể thêm nguyên liệu. Có thể nguyên liệu đã tồn tại trong công thức.');
             }
         } catch (PDOException $e) {
-            flash('error', 'Không thể thêm nguyên liệu. Vui lòng kiểm tra lại dữ liệu.');
+            thong_bao('error', 'Không thể thêm nguyên liệu. Vui lòng kiểm tra lại dữ liệu.');
         }
 
-        redirect('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
+        chuyen_huong('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
     }
 
     /**
      * Hiển thị trang sửa công thức.
      */
-    public function edit(): void
+    public function hienThiSua(): void
     {
-        $chiNhanh = $this->getManagedBranch();
+        $chiNhanh = $this->layChiNhanhQuanLy();
         $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
 
         $maCongThuc = (int)($_GET['id'] ?? 0);
 
         if ($maCongThuc <= 0) {
-            flash('error', 'Mã công thức không hợp lệ.');
-            redirect('index.php?route=branch/recipes');
+            thong_bao('error', 'Mã công thức không hợp lệ.');
+            chuyen_huong('index.php?route=branch/recipes');
         }
 
         $congThuc = $this->congThucModel
-            ->getById($maCongThuc, $maCuaHang);
+            ->layTheoMa($maCongThuc, $maCuaHang);
 
         if (!$congThuc) {
             http_response_code(404);
@@ -199,16 +199,16 @@ class CongThucController
     /**
      * Cập nhật định lượng nguyên liệu.
      */
-    public function update(): void
+    public function capNhat(): void
     {
-        if (!is_post()) {
+        if (!la_post()) {
             http_response_code(405);
             exit('Phương thức không được phép.');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
-        $chiNhanh = $this->getManagedBranch();
+        $chiNhanh = $this->layChiNhanhQuanLy();
         $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
 
         $maCongThuc = (int)($_POST['ma_cong_thuc'] ?? 0);
@@ -220,12 +220,12 @@ class CongThucController
             !is_numeric($soLuong) ||
             (float)$soLuong <= 0
         ) {
-            flash('error', 'Định lượng phải là số lớn hơn 0.');
-            redirect('index.php?route=branch/recipes');
+            thong_bao('error', 'Định lượng phải là số lớn hơn 0.');
+            chuyen_huong('index.php?route=branch/recipes');
         }
 
         $congThuc = $this->congThucModel
-            ->getById($maCongThuc, $maCuaHang);
+            ->layTheoMa($maCongThuc, $maCuaHang);
 
         if (!$congThuc) {
             http_response_code(404);
@@ -235,7 +235,7 @@ class CongThucController
         $maMonAn = (int)$congThuc['ma_mon_an'];
 
         try {
-            $ketQua = $this->congThucModel->update(
+            $ketQua = $this->congThucModel->capNhat(
                 $maCongThuc,
                 (float)$soLuong,
                 $maCuaHang
@@ -243,42 +243,42 @@ class CongThucController
 
             if ($ketQua) {
                 // Tự động bật/tắt con_hang theo tồn kho nguyên liệu sau khi cập nhật định lượng
-                (new Product())->syncAvailabilityByBranch($maCuaHang);
-                flash('success', 'Cập nhật công thức thành công.');
+                (new MonAn())->dongBoTinhTrangTheoChiNhanh($maCuaHang);
+                thong_bao('success', 'Cập nhật công thức thành công.');
             } else {
-                flash('error', 'Không có thay đổi hoặc cập nhật thất bại.');
+                thong_bao('error', 'Không có thay đổi hoặc cập nhật thất bại.');
             }
         } catch (PDOException $e) {
-            flash('error', 'Không thể cập nhật công thức.');
+            thong_bao('error', 'Không thể cập nhật công thức.');
         }
 
-        redirect('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
+        chuyen_huong('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
     }
 
     /**
      * Xóa nguyên liệu khỏi công thức.
      */
-    public function delete(): void
+    public function xoa(): void
     {
-        if (!is_post()) {
+        if (!la_post()) {
             http_response_code(405);
             exit('Phương thức không được phép.');
         }
 
-        verify_csrf();
+        kiem_tra_csrf();
 
-        $chiNhanh = $this->getManagedBranch();
+        $chiNhanh = $this->layChiNhanhQuanLy();
         $maCuaHang = (int)$chiNhanh['ma_cua_hang'];
 
         $maCongThuc = (int)($_POST['ma_cong_thuc'] ?? 0);
 
         if ($maCongThuc <= 0) {
-            flash('error', 'Mã công thức không hợp lệ.');
-            redirect('index.php?route=branch/recipes');
+            thong_bao('error', 'Mã công thức không hợp lệ.');
+            chuyen_huong('index.php?route=branch/recipes');
         }
 
         $congThuc = $this->congThucModel
-            ->getById($maCongThuc, $maCuaHang);
+            ->layTheoMa($maCongThuc, $maCuaHang);
 
         if (!$congThuc) {
             http_response_code(404);
@@ -288,22 +288,22 @@ class CongThucController
         $maMonAn = (int)$congThuc['ma_mon_an'];
 
         try {
-            $ketQua = $this->congThucModel->delete(
+            $ketQua = $this->congThucModel->xoa(
                 $maCongThuc,
                 $maCuaHang
             );
 
             if ($ketQua) {
                 // Tự động bật/tắt con_hang theo tồn kho nguyên liệu sau khi xóa công thức
-                (new Product())->syncAvailabilityByBranch($maCuaHang);
-                flash('success', 'Xóa nguyên liệu khỏi công thức thành công.');
+                (new MonAn())->dongBoTinhTrangTheoChiNhanh($maCuaHang);
+                thong_bao('success', 'Xóa nguyên liệu khỏi công thức thành công.');
             } else {
-                flash('error', 'Xóa công thức thất bại.');
+                thong_bao('error', 'Xóa công thức thất bại.');
             }
         } catch (PDOException $e) {
-            flash('error', 'Không thể xóa công thức.');
+            thong_bao('error', 'Không thể xóa công thức.');
         }
 
-        redirect('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
+        chuyen_huong('index.php?route=branch/recipes&ma_mon_an=' . $maMonAn);
     }
 }
