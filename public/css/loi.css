@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f5f7fb; color: #172033; font-family: Inter, Arial, sans-serif; }
+.error-card { width: min(100%, 760px); padding: clamp(24px, 5vw, 48px); border: 1px solid #e5e9f2; border-radius: 22px; background: #fff; box-shadow: 0 18px 55px rgba(20, 35, 65, .09); }
+.error-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: #fff1ed; color: #d9482b; font-size: 28px; font-weight: 800; }
+.error-code { margin: 22px 0 8px; color: #d9482b; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+h1 { margin: 0 0 12px; font-size: clamp(27px, 5vw, 38px); }
+.error-message { color: #596579; line-height: 1.7; }
+.debug-panel { margin-top: 26px; padding: 20px; border: 1px solid #f0c9a9; border-radius: 14px; background: #fffaf5; }
+.debug-panel h2 { margin: 0 0 14px; font-size: 16px; }
+.debug-panel pre { overflow-wrap: anywhere; white-space: pre-wrap; color: #9c321f; font: 14px/1.6 Consolas, monospace; }
+.debug-location { color: #667085; font-size: 12px; overflow-wrap: anywhere; }
+.back-link { display: inline-flex; margin-top: 24px; padding: 12px 18px; border-radius: 10px; background: #f36b35; color: #fff; text-decoration: none; font-weight: 700; }
+.back-link:hover { background: #d95524; }

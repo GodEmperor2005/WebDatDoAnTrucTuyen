@@ -35,10 +35,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/app/Core/CoSoDuLieu.php';
-require_once __DIR__ . '/app/Core/ham_ho_tro.php';
+require_once __DIR__ . '/app/Core/Database.php';
+require_once __DIR__ . '/app/Core/helpers.php';
 
-require_once __DIR__ . '/app/Core/MoHinh.php';
+require_once __DIR__ . '/app/Core/Model.php';
 
 require_once __DIR__ . '/app/Models/NguoiDung.php';
 require_once __DIR__ . '/app/Models/ChiNhanh.php';
@@ -52,20 +52,20 @@ require_once __DIR__ . '/app/Models/NguyenLieu.php';
 require_once __DIR__ . '/app/Models/CongThuc.php';
 
 try {
-    $routes = require __DIR__ . '/routes/tuyen_duong.php';
+    $routes = require __DIR__ . '/routes/web.php';
 
     $route = $_GET['route'] ?? 'home';
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
     if (!is_string($route) || !isset($routes[$route])) {
-        dung_loi(404);
+        abort(404);
     }
 
     $definition = $routes[$route];
     $action = $definition['actions'][$method] ?? null;
 
     if ($action === null) {
-        dung_loi(405, 'Phương thức yêu cầu không được hỗ trợ.');
+        abort(405, 'Phương thức yêu cầu không được hỗ trợ.');
     }
 
     // Tên controller chỉ lấy từ routes/web.php (không lấy từ người dùng)

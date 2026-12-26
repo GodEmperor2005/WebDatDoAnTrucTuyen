@@ -1,0 +1,287 @@
+
+.quan-ly-cong-thuc {
+    padding: 20px 0;
+}
+
+.quan-ly-cong-thuc h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.quan-ly-cong-thuc h3 {
+    margin-bottom: 15px;
+    color: #444;
+}
+
+.quan-ly-cong-thuc .khung-form,
+.quan-ly-cong-thuc .khung-danh-sach {
+    background: #fff;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.quan-ly-cong-thuc .form-group {
+    margin-bottom: 15px;
+}
+
+.quan-ly-cong-thuc label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.quan-ly-cong-thuc input,
+.quan-ly-cong-thuc select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.quan-ly-cong-thuc input:focus,
+.quan-ly-cong-thuc select:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+.quan-ly-cong-thuc button,
+.quan-ly-cong-thuc .btn-sua,
+.quan-ly-cong-thuc .btn-quay-lai {
+    display: inline-block;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.quan-ly-cong-thuc .btn-tim {
+    margin-top: 12px;
+    background: #007bff;
+}
+
+.quan-ly-cong-thuc .btn-them {
+    background: #28a745;
+}
+
+.quan-ly-cong-thuc .btn-sua {
+    background: #ffc107;
+    color: #222;
+}
+
+.quan-ly-cong-thuc .btn-xoa {
+    background: #dc3545;
+}
+
+.quan-ly-cong-thuc .btn-quay-lai {
+    background: #6c757d;
+}
+
+.quan-ly-cong-thuc .bang-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.quan-ly-cong-thuc table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.quan-ly-cong-thuc th,
+.quan-ly-cong-thuc td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.quan-ly-cong-thuc th {
+    background: #f2f2f2;
+}
+
+.quan-ly-cong-thuc tr:hover {
+    background: #f9f9f9;
+}
+
+.quan-ly-cong-thuc .cot-thao-tac {
+    white-space: nowrap;
+}
+
+.quan-ly-cong-thuc .cot-thao-tac form {
+    display: inline-block;
+    margin-left: 5px;
+}
+
+.quan-ly-cong-thuc .thong-bao-trong {
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    color: #666;
+}
+
+.quan-ly-cong-thuc .nhom-nut {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.quan-ly-cong-thuc small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .quan-ly-cong-thuc .khung-form,
+    .quan-ly-cong-thuc .khung-danh-sach {
+        padding: 12px;
+    }
+
+    .quan-ly-cong-thuc table {
+        min-width: 650px;
+    }
+}
+/* Tiêu đề công thức và nút thêm */
+.heading-cong-thuc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.heading-cong-thuc h3 {
+    margin: 0;
+}
+
+/* Popup công thức */
+#popupThemCongThuc .modal-content {
+    width: 100%;
+    max-width: 520px;
+    padding: 25px;
+    background: #fff;
+    border-radius: 14px;
+}
+
+#popupThemCongThuc .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+#popupThemCongThuc .modal-header h3 {
+    margin: 0;
+}
+
+#popupThemCongThuc .modal-header button {
+    border: none;
+    background: transparent;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+#popupThemCongThuc .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#popupThemCongThuc .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#popupThemCongThuc .form-group label {
+    font-weight: 600;
+}
+
+#popupThemCongThuc .form-group input,
+#popupThemCongThuc .form-group select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    font: inherit;
+}
+
+#popupThemCongThuc .form-group input:focus,
+#popupThemCongThuc .form-group select:focus {
+    border-color: #E85D25;
+    outline: none;
+}
+
+#popupThemCongThuc .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 15px;
+    border-top: 1px solid #e8eaf0;
+}
+
+#popupThemCongThuc .btn-huy-popup {
+    padding: 10px 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #e5e7eb;
+    color: #374151;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#popupThemCongThuc .btn-huy-popup:hover {
+    background: #d1d5db;
+}
+
+@media (max-width: 640px) {
+    .heading-cong-thuc {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+/* Nút + Thêm nguyên liệu */
+.heading-cong-thuc .btn-them {
+    background: #E85D25 !important;
+    color: #fff !important;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.heading-cong-thuc .btn-them:hover {
+    background: #cf4e1d !important;
+}
+
+/* Nút Thêm công thức trong popup */
+#popupThemCongThuc .btn-them {
+    background: #E85D25 !important;
+    color: #fff !important;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Nút Hủy */
+#popupThemCongThuc .btn-huy-popup {
+    background: #e5e7eb !important;
+    color: #374151 !important;
+    border: 1px solid #d1d5db;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
